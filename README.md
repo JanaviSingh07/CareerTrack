@@ -49,10 +49,6 @@ CareerTrack brings important placement preparation and application management to
 | Chart.js | Dashboard visualizations |
 | Maven | Dependency and build management |
 
-## Screenshots
-
-_Add screenshots of the working application here._
-
 ## Architecture
 
 CareerTrack follows a layered architecture:
