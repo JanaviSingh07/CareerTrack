@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('My Profile')"></head>
+<body class="bg-light">
+
+<div th:replace="fragments/header :: topbar"></div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-2 d-none d-lg-block p-0">
+            <div th:replace="fragments/sidebar :: studentSidebar('profile')"></div>
+        </div>
+
+        <main class="col-lg-10 ms-sm-auto px-md-4 py-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Student Profile</h4>
+                    <p class="text-muted small mb-0">Manage your academic and professional credentials</p>
+                </div>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> <span th:text="${successMessage}">Success</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white text-center">
+                        <div class="avatar-circle mx-auto mb-3" style="width: 72px; height: 72px; font-size: 1.8rem;" th:text="${#strings.substring(student.name, 0, 1)}">S</div>
+                        <h5 class="fw-bold mb-1" th:text="${student.name}">Student Name</h5>
+                        <div class="text-muted small mb-2" th:text="${student.email}">student@careertrack.com</div>
+                        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fw-semibold mb-3">Enrolled Student</span>
+
+                        <hr class="my-3">
+                        <div class="text-start small text-muted">
+                            <div class="mb-2"><strong class="text-dark">Roll Number:</strong> <span th:text="${profile.rollNumber != null ? profile.rollNumber : 'Not set'}">21CS084</span></div>
+                            <div class="mb-2"><strong class="text-dark">Branch:</strong> <span th:text="${profile.department != null ? profile.department : 'Not set'}">CSE</span></div>
+                            <div class="mb-2"><strong class="text-dark">Batch Year:</strong> <span th:text="${profile.batchYear != null ? profile.batchYear : '2025'}">2025</span></div>
+                            <div class="mb-2"><strong class="text-dark">CGPA:</strong> <span class="badge bg-success-subtle text-success fw-bold" th:text="${profile.cgpa != null ? profile.cgpa : 'N/A'}">8.85</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                        <h6 class="fw-bold mb-3">Edit Profile Information</h6>
+                        <form th:action="@{/student/profile}" th:object="${profile}" method="post">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">College Roll Number</label>
+                                    <input type="text" th:field="*{rollNumber}" class="form-control" placeholder="e.g. 21CS084">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Contact Phone Number</label>
+                                    <input type="tel" th:field="*{phone}" class="form-control" placeholder="e.g. +91 9876543210">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Department / Specialization</label>
+                                    <input type="text" th:field="*{department}" class="form-control" placeholder="Computer Science & Engineering">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-semibold">Graduation Batch</label>
+                                    <input type="number" th:field="*{batchYear}" class="form-control" min="2020" max="2035">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-semibold">Cumulative CGPA</label>
+                                    <input type="number" step="0.01" th:field="*{cgpa}" class="form-control" min="0" max="10">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">About You / Professional Bio</label>
+                                    <textarea th:field="*{bio}" rows="3" class="form-control" placeholder="Brief summary of your technical interests, problem-solving passion, and career aspirations..."></textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">LinkedIn Profile URL</label>
+                                    <input type="url" th:field="*{linkedinUrl}" class="form-control" placeholder="https://linkedin.com/in/username">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">GitHub Profile URL</label>
+                                    <input type="url" th:field="*{githubUrl}" class="form-control" placeholder="https://github.com/username">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Portfolio Website (Optional)</label>
+                                    <input type="url" th:field="*{portfolioUrl}" class="form-control" placeholder="https://yourportfolio.com">
+                                </div>
+                            </div>
+                            <div class="mt-4 text-end">
+                                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                                    Save Changes <i class="bi bi-check2 ms-1"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<footer th:replace="fragments/header :: footer"></footer>
+<div th:replace="fragments/header :: scripts"></div>
+</body>
+</html>

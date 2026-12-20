@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('Interview Management')"></head>
+<body class="bg-light">
+
+<div th:replace="fragments/header :: topbar"></div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-2 d-none d-lg-block p-0">
+            <div th:replace="fragments/sidebar :: studentSidebar('interviews')"></div>
+        </div>
+
+        <main class="col-lg-10 ms-sm-auto px-md-4 py-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Interview Management</h4>
+                    <p class="text-muted small mb-0">Track upcoming rounds, meeting links, preparation notes, and interviewer outcomes.</p>
+                </div>
+                <div>
+                    <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#scheduleModal">
+                        <i class="bi bi-calendar-plus me-1"></i> Schedule Interview
+                    </button>
+                </div>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> <span th:text="${successMessage}">Success</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- Upcoming Interviews Section -->
+            <div class="mb-5">
+                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-calendar-check text-primary me-2"></i> Upcoming Rounds</h6>
+                
+                <div th:if="${#lists.isEmpty(upcomingInterviews)}" class="card border-0 shadow-sm rounded-4 p-5 bg-white text-center text-muted">
+                    <i class="bi bi-calendar-x fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                    <h6>No upcoming interviews scheduled</h6>
+                    <p class="small text-muted mb-3">Schedule your coding assessments, technical interviews, or HR rounds.</p>
+                    <div>
+                        <button class="btn btn-outline-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#scheduleModal">
+                            Schedule Now
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row g-3" th:if="${!#lists.isEmpty(upcomingInterviews)}">
+                    <div class="col-md-6 col-lg-4" th:each="item : ${upcomingInterviews}">
+                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 hover-lift border-top border-primary border-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="fw-bold text-dark mb-0" th:text="${item.companyName}">Google</h5>
+                                <span class="badge bg-primary-subtle text-primary" th:text="${item.status}">Scheduled</span>
+                            </div>
+                            <div class="text-muted small mb-2" th:text="${item.jobPosition}">Software Engineer</div>
+                            <span class="badge bg-light text-dark border small align-self-start mb-3" th:text="${item.interviewRound}">Technical Round 1</span>
+
+                            <div class="small text-muted mb-3">
+                                <div class="mb-1"><i class="bi bi-calendar3 me-2 text-primary"></i> <strong th:text="${item.interviewDate}">2026-11-12</strong></div>
+                                <div class="mb-1" th:if="${item.interviewTime}"><i class="bi bi-clock me-2 text-primary"></i> <span th:text="${item.interviewTime}">02:30 PM</span></div>
+                                <div class="mb-1" th:if="${item.interviewMode}"><i class="bi bi-laptop me-2 text-primary"></i> <span th:text="${item.interviewMode}">Online</span></div>
+                            </div>
+
+                            <div th:if="${item.notes}" class="bg-light p-2 rounded small text-muted mb-3">
+                                <strong class="text-dark">Notes:</strong> <span th:text="${item.notes}">Binary trees &amp; DP</span>
+                            </div>
+
+                            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                                <a th:if="${item.meetingLink}" th:href="${item.meetingLink}" target="_blank" class="btn btn-sm btn-primary rounded-pill px-3">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i> Join
+                                </a>
+                                <span th:if="${item.meetingLink == null}"></span>
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-light rounded-pill px-2" data-bs-toggle="dropdown">
+                                        <i class="bi bi-three-dots-vertical"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 small">
+                                        <li>
+                                            <form th:action="@{/student/interviews/update-status}" method="post">
+                                                <input type="hidden" name="id" th:value="${item.id}">
+                                                <input type="hidden" name="status" value="Passed">
+                                                <button type="submit" class="dropdown-item py-1 text-success"><i class="bi bi-check-circle me-1"></i> Mark Passed</button>
+                                            </form>
+                                        </li>
+                                        <li>
+                                            <form th:action="@{/student/interviews/update-status}" method="post">
+                                                <input type="hidden" name="id" th:value="${item.id}">
+                                                <input type="hidden" name="status" value="Completed">
+                                                <button type="submit" class="dropdown-item py-1"><i class="bi bi-check me-1"></i> Mark Completed</button>
+                                            </form>
+                                        </li>
+                                        <li>
+                                            <form th:action="@{/student/interviews/update-status}" method="post">
+                                                <input type="hidden" name="id" th:value="${item.id}">
+                                                <input type="hidden" name="status" value="Cancelled">
+                                                <button type="submit" class="dropdown-item py-1 text-warning"><i class="bi bi-x-circle me-1"></i> Mark Cancelled</button>
+                                            </form>
+                                        </li>
+                                        <li><hr class="dropdown-divider my-1"></li>
+                                        <li>
+                                            <form method="post" th:action="@{'/student/interviews/delete/' + ${item.id}}" class="d-inline"><button type="submit" class="dropdown-item py-1 text-danger" onclick="return confirm('Delete this interview record?');">
+                                                <i class="bi bi-trash me-1"></i> Delete
+                                            </button></form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Past Interviews Section -->
+            <div>
+                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-clock-history text-secondary me-2"></i> Past Interview History</h6>
+                <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden" th:if="${!#lists.isEmpty(pastInterviews)}">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Company &amp; Position</th>
+                                    <th>Round</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Feedback / Notes</th>
+                                    <th class="text-end pe-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="p : ${pastInterviews}">
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-dark" th:text="${p.companyName}">Amazon</div>
+                                        <div class="text-muted small" th:text="${p.jobPosition}">SDE Intern</div>
+                                    </td>
+                                    <td th:text="${p.interviewRound}">HR Round</td>
+                                    <td th:text="${p.interviewDate}">2026-10-25</td>
+                                    <td>
+                                        <span class="badge" th:classappend="${p.status == 'Passed' ? 'bg-success' : (p.status == 'Failed' ? 'bg-danger' : 'bg-secondary')}" th:text="${p.status}">Passed</span>
+                                    </td>
+                                    <td class="text-muted" th:text="${p.feedback != null ? p.feedback : (p.notes != null ? p.notes : '-')}">Great conversation</td>
+                                    <td class="text-end pe-4">
+                                        <form method="post" th:action="@{'/student/interviews/delete/' + ${p.id}}" class="d-inline"><button type="submit" class="btn btn-sm btn-outline-danger rounded-pill py-0 px-2" onclick="return confirm('Delete record?');">
+                                            <i class="bi bi-trash"></i>
+                                        </button></form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(pastInterviews)}" class="text-muted small text-center py-3">
+                    No past interview history recorded yet.
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Schedule Interview Modal -->
+<div class="modal fade" id="scheduleModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Schedule an Interview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form th:action="@{/student/interviews/save}" th:object="${newInterview}" method="post">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Link to Job Application (Optional)</label>
+                            <select name="applicationId" class="form-select">
+                                <option value="">-- None / Direct Interview --</option>
+                                <option th:each="a : ${applications}" th:value="${a.id}" th:text="${a.companyName + ' - ' + a.jobTitle}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Company Name *</label>
+                            <input type="text" th:field="*{companyName}" class="form-control" placeholder="e.g. Microsoft" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Job Position *</label>
+                            <input type="text" th:field="*{jobPosition}" class="form-control" placeholder="e.g. SDE-1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Interview Round *</label>
+                            <select th:field="*{interviewRound}" class="form-select" required>
+                                <option value="Online Coding Test">Online Coding Test</option>
+                                <option value="Technical Round 1" selected>Technical Round 1</option>
+                                <option value="Technical Round 2">Technical Round 2</option>
+                                <option value="System Design Round">System Design Round</option>
+                                <option value="Managerial Round">Managerial Round</option>
+                                <option value="HR / Behavioral Round">HR / Behavioral Round</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Interview Date *</label>
+                            <input type="date" th:field="*{interviewDate}" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Interview Time</label>
+                            <input type="text" th:field="*{interviewTime}" class="form-control" placeholder="e.g. 11:00 AM">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Mode of Interview</label>
+                            <select th:field="*{interviewMode}" class="form-select">
+                                <option value="Online - Google Meet">Online - Google Meet</option>
+                                <option value="Online - Zoom">Online - Zoom</option>
+                                <option value="Online - Microsoft Teams">Online - Microsoft Teams</option>
+                                <option value="In-Person Campus">In-Person Campus Drive</option>
+                                <option value="On-Site Company Office">On-Site Company Office</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Meeting URL / Location</label>
+                            <input type="url" th:field="*{meetingLink}" class="form-control" placeholder="https://meet.google.com/xyz">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Preparation Notes &amp; Topics</label>
+                            <textarea th:field="*{notes}" rows="2" class="form-control" placeholder="Topics to revise, interviewer background, questions to ask..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">Save Interview</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="fragments/header :: footer"></footer>
+<div th:replace="fragments/header :: scripts"></div>
+</body>
+</html>

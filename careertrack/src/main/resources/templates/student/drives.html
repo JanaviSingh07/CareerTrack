@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('Campus Placement Drives')"></head>
+<body class="bg-light">
+
+<div th:replace="fragments/header :: topbar"></div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-2 d-none d-lg-block p-0">
+            <div th:replace="fragments/sidebar :: studentSidebar('drives')"></div>
+        </div>
+
+        <main class="col-lg-10 ms-sm-auto px-md-4 py-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Campus Placement Drives</h4>
+                    <p class="text-muted small mb-0">Official on-campus and off-campus recruitment drives posted by the placement cell.</p>
+                </div>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> <span th:text="${successMessage}">Success</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div th:if="${#lists.isEmpty(drives)}" class="text-center py-5 text-muted">
+                <i class="bi bi-buildings fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                <h6>No active campus placement drives at the moment</h6>
+                <p class="small text-muted">Check back soon as recruitment season gets underway.</p>
+            </div>
+
+            <div class="row g-4" th:if="${!#lists.isEmpty(drives)}">
+                <div class="col-md-6 col-lg-4" th:each="d : ${drives}">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 hover-lift border-top border-primary border-3">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="fw-bold text-dark mb-0" th:text="${d.companyName}">Cisco</h5>
+                            <span class="badge bg-success-subtle text-success fw-bold" th:text="${d.salaryPackage}">18 LPA</span>
+                        </div>
+                        <div class="fw-semibold text-primary small mb-3" th:text="${d.jobRole}">Software Engineer</div>
+
+                        <div class="small text-muted mb-3">
+                            <div class="mb-1"><i class="bi bi-geo-alt me-2 text-secondary"></i> Location: <span th:text="${d.jobLocation}">Bengaluru</span></div>
+                            <div class="mb-1"><i class="bi bi-mortarboard me-2 text-secondary"></i> Min CGPA: <strong th:text="${d.minCgpa}">7.5</strong></div>
+                            <div class="mb-1"><i class="bi bi-diagram-3 me-2 text-secondary"></i> Eligible: <span th:text="${d.eligibleDepartments}">CSE, IT, ECE</span></div>
+                            <div class="mb-1" th:if="${d.applicationDeadline}"><i class="bi bi-alarm me-2 text-danger"></i> Deadline: <span class="text-danger fw-semibold" th:text="${d.applicationDeadline}">Nov 20</span></div>
+                        </div>
+
+                        <p class="small text-muted mb-4" th:text="${d.description}">Drive description</p>
+
+                        <div class="mt-auto pt-3 border-top d-flex gap-2">
+                            <form th:action="@{'/student/drives/apply/' + ${d.id}}" method="post" class="d-inline flex-fill"><button type="submit" class="btn btn-primary rounded-pill px-3 w-100 fw-bold small">
+                                <i class="bi bi-send me-1"></i> Apply &amp; Track
+                            </button></form>
+                            <a th:if="${d.applicationLink}" th:href="${d.applicationLink}" target="_blank" class="btn btn-outline-secondary rounded-pill px-2 small">
+                                <i class="bi bi-box-arrow-up-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<footer th:replace="fragments/header :: footer"></footer>
+<div th:replace="fragments/header :: scripts"></div>
+</body>
+</html>

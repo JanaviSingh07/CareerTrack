@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('Placement Announcements - Admin')"></head>
+<body class="bg-light">
+
+<div th:replace="fragments/header :: topbar"></div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-2 d-none d-lg-block p-0">
+            <div th:replace="fragments/admin-sidebar :: adminSidebar('announcements')"></div>
+        </div>
+
+        <main class="col-lg-10 ms-sm-auto px-md-4 py-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Campus Placement Announcements</h4>
+                    <p class="text-muted small mb-0">Broadcast alerts and critical notices to all enrolled placement students.</p>
+                </div>
+                <div>
+                    <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#addAnnModal">
+                        <i class="bi bi-megaphone-fill me-1"></i> Broadcast Announcement
+                    </button>
+                </div>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> <span th:text="${successMessage}">Success</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <div class="d-flex flex-column gap-3" th:if="${!#lists.isEmpty(announcements)}">
+                    <div th:each="a : ${announcements}" class="p-4 rounded-4 border bg-light-subtle">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1" th:text="${a.title}">Announcement Title</h5>
+                                <div class="text-muted small">
+                                    <i class="bi bi-person me-1"></i> <span th:text="${a.postedBy}">Placement Cell</span> &bull; 
+                                    <i class="bi bi-calendar3 ms-2 me-1"></i> <span th:text="${#temporals.format(a.postedAt, 'MMM dd, yyyy HH:mm')}">Date</span>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge" th:classappend="${a.priority == 'HIGH' ? 'bg-danger text-white' : 'bg-secondary text-white'}" th:text="${a.priority}">HIGH</span>
+                                <form method="post" th:action="@{'/admin/announcements/delete/' + ${a.id}}" class="d-inline"><button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Delete announcement?');">
+                                    <i class="bi bi-trash"></i>
+                                </button></form>
+                            </div>
+                        </div>
+                        <p class="text-muted small mb-0" th:text="${a.content}">Announcement content body.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Broadcast Modal -->
+<div class="modal fade" id="addAnnModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Broadcast Placement Announcement</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form th:action="@{/admin/announcements/save}" th:object="${newAnnouncement}" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Title *</label>
+                        <input type="text" th:field="*{title}" class="form-control" placeholder="e.g. Schedule Update for Amazon Drive" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Priority Level *</label>
+                        <select th:field="*{priority}" class="form-select" required>
+                            <option value="HIGH">HIGH (Urgent alert)</option>
+                            <option value="MEDIUM" selected>MEDIUM (Standard bulletin)</option>
+                            <option value="LOW">LOW (Informational)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Posted By</label>
+                        <input type="text" th:field="*{postedBy}" class="form-control" value="Placement Cell">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Content *</label>
+                        <textarea th:field="*{content}" rows="4" class="form-control" placeholder="Full announcement text..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">Send to All Students</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="fragments/header :: footer"></footer>
+<div th:replace="fragments/header :: scripts"></div>
+</body>
+</html>

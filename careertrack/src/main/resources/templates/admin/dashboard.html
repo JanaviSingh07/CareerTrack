@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('Placement Admin Dashboard')"></head>
+<body class="bg-light">
+
+<div th:replace="fragments/header :: topbar"></div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-2 d-none d-lg-block p-0">
+            <div th:replace="fragments/admin-sidebar :: adminSidebar('dashboard')"></div>
+        </div>
+
+        <main class="col-lg-10 ms-sm-auto px-md-4 py-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-dark text-white p-4 mb-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="badge bg-primary mb-2 px-3 py-1 rounded-pill fw-bold">Admin Portal</div>
+                        <h2 class="fw-extrabold mb-1">Campus Placement Operations Hub</h2>
+                        <p class="text-white-50 mb-0">Oversee student readiness, coordinate company drives, and broadcast announcements.</p>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                        <a th:href="@{/admin/drives}" class="btn btn-primary rounded-pill px-4 fw-bold me-2 shadow-sm">
+                            <i class="bi bi-plus-circle me-1"></i> Post Campus Drive
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin KPIs -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                        <div class="text-muted small fw-semibold">Registered Students</div>
+                        <div class="display-5 fw-bold text-dark mt-1" th:text="${totalStudents}">0</div>
+                        <a th:href="@{/admin/students}" class="small text-primary mt-auto text-decoration-none">View Student Directory &rarr;</a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                        <div class="text-muted small fw-semibold">Active Campus Drives</div>
+                        <div class="display-5 fw-bold text-primary mt-1" th:text="${totalDrives}">0</div>
+                        <a th:href="@{/admin/drives}" class="small text-primary mt-auto text-decoration-none">Manage Drives &rarr;</a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                        <div class="text-muted small fw-semibold">Total Tracked Applications</div>
+                        <div class="display-5 fw-bold text-success mt-1" th:text="${totalApplications}">0</div>
+                        <div class="small text-muted mt-auto"><i class="bi bi-graph-up-arrow text-success me-1"></i> Across all branches</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Drives & Recent Announcements -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-7">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0"><i class="bi bi-buildings text-primary me-2"></i> Current Campus Recruitment Drives</h6>
+                            <a th:href="@{/admin/drives}" class="small text-decoration-none">Manage All &rarr;</a>
+                        </div>
+
+                        <div class="table-responsive" th:if="${!#lists.isEmpty(activeDrives)}">
+                            <table class="table table-hover align-middle mb-0 small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Company</th>
+                                        <th>Role</th>
+                                        <th>Package</th>
+                                        <th>Eligible Branches</th>
+                                        <th>Drive Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="d : ${activeDrives}">
+                                        <td class="fw-bold text-dark" th:text="${d.companyName}">Cisco</td>
+                                        <td th:text="${d.jobRole}">Engineer</td>
+                                        <td class="fw-semibold text-success" th:text="${d.salaryPackage}">18 LPA</td>
+                                        <td th:text="${d.eligibleDepartments}">CSE, IT</td>
+                                        <td th:text="${d.driveDate}">2026-11-20</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0"><i class="bi bi-megaphone text-warning me-2"></i> Campus Announcements</h6>
+                            <a th:href="@{/admin/announcements}" class="small text-decoration-none">Broadcast New &rarr;</a>
+                        </div>
+
+                        <div class="d-flex flex-column gap-3" th:if="${!#lists.isEmpty(recentAnnouncements)}">
+                            <div th:each="a : ${recentAnnouncements}" class="p-3 rounded-3 bg-light border">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <h6 class="fw-bold text-dark small mb-0" th:text="${a.title}">Announcement</h6>
+                                    <span class="badge" th:classappend="${a.priority == 'HIGH' ? 'bg-danger text-white' : 'bg-secondary text-white'}" th:text="${a.priority}">HIGH</span>
+                                </div>
+                                <p class="small text-muted mb-0" th:text="${a.content}">Content</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Directory Preview -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-people text-primary me-2"></i> Registered Students Quick View</h6>
+                    <a th:href="@{/admin/students}" class="small text-decoration-none">Full Directory &rarr;</a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student Name</th>
+                                <th>Email</th>
+                                <th>Branch</th>
+                                <th>Roll Number</th>
+                                <th>CGPA</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${students}">
+                                <td class="fw-bold text-dark" th:text="${s.name}">Alex Morgan</td>
+                                <td th:text="${s.email}">student@careertrack.com</td>
+                                <td th:text="${s.studentProfile != null ? s.studentProfile.department : '-'}">CSE</td>
+                                <td th:text="${s.studentProfile != null ? s.studentProfile.rollNumber : '-'}">21CS084</td>
+                                <td th:text="${s.studentProfile != null ? s.studentProfile.cgpa : '-'}">8.85</td>
+                                <td class="text-end">
+                                    <a th:href="@{'/admin/students/' + ${s.id}}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                        View Profile
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<footer th:replace="fragments/header :: footer"></footer>
+<div th:replace="fragments/header :: scripts"></div>
+</body>
+</html>

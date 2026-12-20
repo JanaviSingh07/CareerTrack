@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('Notifications')"></head>
+<body class="bg-light">
+
+<div th:replace="fragments/header :: topbar"></div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-2 d-none d-lg-block p-0">
+            <div th:replace="fragments/sidebar :: studentSidebar('notifications')"></div>
+        </div>
+
+        <main class="col-lg-10 ms-sm-auto px-md-4 py-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Notification Center</h4>
+                    <p class="text-muted small mb-0">Stay informed on upcoming interviews, application updates, and placement cell broadcasts.</p>
+                </div>
+                <form th:action="@{/student/notifications/mark-all-read}" method="post">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                        <i class="bi bi-check2-all me-1"></i> Mark All as Read
+                    </button>
+                </form>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <div th:if="${#lists.isEmpty(notifications)}" class="text-center py-5 text-muted">
+                    <i class="bi bi-bell-slash fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                    <h6>No notifications at this time</h6>
+                    <p class="small text-muted">You will be alerted when new drives or interview reminders arrive.</p>
+                </div>
+
+                <div class="d-flex flex-column gap-2" th:if="${!#lists.isEmpty(notifications)}">
+                    <div th:each="n : ${notifications}" 
+                         class="p-3 rounded-4 border d-flex justify-content-between align-items-center"
+                         th:classappend="${!n.isRead ? 'bg-primary-subtle border-primary-subtle' : 'bg-light'}">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="feature-icon rounded-3" 
+                                 th:classappend="${n.type == 'INTERVIEW' ? 'bg-warning text-dark' : (n.type == 'DRIVE' ? 'bg-primary text-white' : (n.type == 'APPLICATION' ? 'bg-success text-white' : 'bg-info text-dark'))}">
+                                <i class="bi" th:classappend="${n.type == 'INTERVIEW' ? 'bi-calendar-event' : (n.type == 'DRIVE' ? 'bi-buildings' : (n.type == 'APPLICATION' ? 'bi-briefcase' : 'bi-bell'))}"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold text-dark mb-0" th:text="${n.title}">Notification Title</h6>
+                                <p class="small text-muted mb-0" th:text="${n.message}">Message content</p>
+                                <span class="text-muted" style="font-size: 0.72rem;" th:text="${#temporals.format(n.createdAt, 'MMM dd, yyyy HH:mm')}">Date</span>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <a th:if="${n.targetUrl}" th:href="${n.targetUrl}" class="btn btn-sm btn-outline-primary rounded-pill px-3 small">
+                                View
+                            </a>
+                            <form th:if="${!n.isRead and n.user != null}" th:action="@{'/student/notifications/mark-read/' + ${n.id}}" method="post">
+                                <button type="submit" class="btn btn-sm btn-light rounded-pill px-2" title="Mark as read">
+                                    <i class="bi bi-check2"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<footer th:replace="fragments/header :: footer"></footer>
+<div th:replace="fragments/header :: scripts"></div>
+</body>
+</html>

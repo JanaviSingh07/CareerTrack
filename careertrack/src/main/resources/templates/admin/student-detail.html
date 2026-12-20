@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('Student Profile Inspection')"></head>
+<body class="bg-light">
+
+<div th:replace="fragments/header :: topbar"></div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-2 d-none d-lg-block p-0">
+            <div th:replace="fragments/admin-sidebar :: adminSidebar('students')"></div>
+        </div>
+
+        <main class="col-lg-10 ms-sm-auto px-md-4 py-4">
+            <div class="mb-4">
+                <a th:href="@{/admin/students}" class="btn btn-outline-secondary btn-sm rounded-pill mb-2">
+                    &larr; Back to Student Directory
+                </a>
+                <h4 class="fw-bold text-dark mb-1" th:text="${'Candidate Profile: ' + student.name}">Candidate Profile</h4>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white text-center">
+                        <div class="avatar-circle mx-auto mb-3" style="width: 72px; height: 72px; font-size: 1.8rem;" th:text="${#strings.substring(student.name, 0, 1)}">S</div>
+                        <h5 class="fw-bold mb-1" th:text="${student.name}">Student Name</h5>
+                        <div class="text-muted small mb-3" th:text="${student.email}">email</div>
+
+                        <div class="card bg-light border p-3 rounded-4 mb-3 text-start small">
+                            <div class="mb-2"><strong class="text-dark">Roll Number:</strong> <span th:text="${profile.rollNumber}">21CS084</span></div>
+                            <div class="mb-2"><strong class="text-dark">Department:</strong> <span th:text="${profile.department}">CSE</span></div>
+                            <div class="mb-2"><strong class="text-dark">Graduation Batch:</strong> <span th:text="${profile.batchYear}">2025</span></div>
+                            <div class="mb-2"><strong class="text-dark">CGPA:</strong> <span class="badge bg-success" th:text="${profile.cgpa}">8.85</span></div>
+                            <div class="mb-2" th:if="${profile.phone}"><strong class="text-dark">Phone:</strong> <span th:text="${profile.phone}">+91 9876543210</span></div>
+                        </div>
+
+                        <div class="d-flex justify-content-center gap-2">
+                            <a th:if="${profile.linkedinUrl}" th:href="${profile.linkedinUrl}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill">
+                                <i class="bi bi-linkedin me-1"></i> LinkedIn
+                            </a>
+                            <a th:if="${profile.githubUrl}" th:href="${profile.githubUrl}" target="_blank" class="btn btn-outline-dark btn-sm rounded-pill">
+                                <i class="bi bi-github me-1"></i> GitHub
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <!-- Readiness Score Breakdown Card -->
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">Placement Readiness Evaluation</h6>
+                            <span class="badge bg-primary fs-6 px-3 py-1 rounded-pill" th:text="${readiness.totalScore + ' / 100'}">85 / 100</span>
+                        </div>
+                        <div class="row g-2 small text-muted">
+                            <div class="col-6 col-md-3">Profile: <strong class="text-dark" th:text="${readiness.profileScore + '/20'}">18/20</strong></div>
+                            <div class="col-6 col-md-3">Resume: <strong class="text-dark" th:text="${readiness.resumeScore + '/15'}">15/15</strong></div>
+                            <div class="col-6 col-md-3">Skills: <strong class="text-dark" th:text="${readiness.skillsScore + '/20'}">16/20</strong></div>
+                            <div class="col-6 col-md-3">Aptitude: <strong class="text-dark" th:text="${readiness.aptitudeScore + '/25'}">20/25</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                        <h6 class="fw-bold mb-2">Student Bio</h6>
+                        <p class="small text-muted" th:text="${profile.bio != null ? profile.bio : 'No personal bio added.'}">Bio</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<footer th:replace="fragments/header :: footer"></footer>
+<div th:replace="fragments/header :: scripts"></div>
+</body>
+</html>

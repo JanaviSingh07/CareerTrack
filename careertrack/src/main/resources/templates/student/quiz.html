@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('Aptitude Quiz Simulator')"></head>
+<body class="bg-light">
+
+<div th:replace="fragments/header :: topbar"></div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <!-- Header bar with Timer -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-3 mb-4 d-flex flex-row justify-content-between align-items-center">
+                <div>
+                    <h5 class="fw-bold mb-0" th:text="${'Quiz: ' + category}">Quiz Category</h5>
+                    <span class="text-muted small" th:text="${questions.size() + ' Questions &bull; Single Choice'}">Questions</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-danger-subtle text-danger fs-6 px-3 py-2 rounded-pill font-monospace" id="timerBadge">
+                        <i class="bi bi-stopwatch me-1"></i> <span id="timerText">10:00</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Quiz Form -->
+            <form th:action="@{/student/preparation/quiz/submit}" method="post" id="quizForm">
+                <input type="hidden" name="category" th:value="${category}">
+                <input type="hidden" name="timeSpentSeconds" id="timeSpentInput" value="0">
+
+                <div th:each="q, stat : ${questions}" class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="badge bg-primary-subtle text-primary fw-bold" th:text="${'Question ' + (stat.index + 1) + ' of ' + questions.size()}">Q1</span>
+                        <span class="badge bg-light text-muted border small" th:text="${q.difficulty}">Medium</span>
+                    </div>
+
+                    <h6 class="fw-bold text-dark mb-4 lh-base" th:text="${q.questionText}">Question text goes here?</h6>
+
+                    <div class="d-flex flex-column gap-2">
+                        <label class="quiz-option p-3 rounded-3 border d-flex align-items-center gap-3 cursor-pointer">
+                            <input class="form-check-input mt-0" type="radio" th:name="${'q_' + q.id}" value="A" required>
+                            <span><strong>A.</strong> <span th:text="${q.optionA}">Option A</span></span>
+                        </label>
+                        <label class="quiz-option p-3 rounded-3 border d-flex align-items-center gap-3 cursor-pointer">
+                            <input class="form-check-input mt-0" type="radio" th:name="${'q_' + q.id}" value="B">
+                            <span><strong>B.</strong> <span th:text="${q.optionB}">Option B</span></span>
+                        </label>
+                        <label class="quiz-option p-3 rounded-3 border d-flex align-items-center gap-3 cursor-pointer">
+                            <input class="form-check-input mt-0" type="radio" th:name="${'q_' + q.id}" value="C">
+                            <span><strong>C.</strong> <span th:text="${q.optionC}">Option C</span></span>
+                        </label>
+                        <label class="quiz-option p-3 rounded-3 border d-flex align-items-center gap-3 cursor-pointer">
+                            <input class="form-check-input mt-0" type="radio" th:name="${'q_' + q.id}" value="D">
+                            <span><strong>D.</strong> <span th:text="${q.optionD}">Option D</span></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold shadow">
+                        Submit Quiz &amp; View Results <i class="bi bi-arrow-right ms-2"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="fragments/header :: footer"></footer>
+<div th:replace="fragments/header :: scripts"></div>
+
+<script>
+    let secondsLeft = 600; // 10 minutes
+    let timeSpent = 0;
+    const timerText = document.getElementById('timerText');
+    const timeSpentInput = document.getElementById('timeSpentInput');
+
+    const timerInterval = setInterval(() => {
+        secondsLeft--;
+        timeSpent++;
+        timeSpentInput.value = timeSpent;
+
+        let m = Math.floor(secondsLeft / 60);
+        let s = secondsLeft % 60;
+        timerText.innerText = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+
+        if (secondsLeft <= 0) {
+            clearInterval(timerInterval);
+            alert('Time is up! Submitting your answers automatically.');
+            document.getElementById('quizForm').submit();
+        }
+    }, 1000);
+</script>
+</body>
+</html>

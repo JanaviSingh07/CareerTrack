@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: careertrack
+    runtime: docker
+    plan: starter
+    healthCheckPath: /login
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: UPLOAD_DIR
+        value: /var/data/resumes
+      - key: JPA_DDL_AUTO
+        value: update
+    disk:
+      name: careertrack-resumes
+      mountPath: /var/data
+      sizeGB: 1

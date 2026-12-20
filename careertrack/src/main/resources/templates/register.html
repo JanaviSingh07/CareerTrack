@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('Student Registration')"></head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+<div class="container my-auto py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="text-center mb-4">
+                <a th:href="@{/}" class="d-inline-flex align-items-center gap-2 text-decoration-none">
+                    <span class="brand-badge"><i class="bi bi-mortarboard-fill"></i></span>
+                    <span class="fs-3 fw-bold text-dark">Career<span class="text-primary">Track</span></span>
+                </a>
+                <p class="text-muted small mt-1">Join CareerTrack and elevate your placement readiness</p>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <div th:if="${errorMessage}" class="alert alert-danger py-2 small mb-3" th:text="${errorMessage}"></div>
+
+                <form th:action="@{/register}" method="post">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Full Name *</label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g. Alex Morgan" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">College Roll / Registration No. *</label>
+                            <input type="text" name="rollNumber" class="form-control" placeholder="e.g. 21CS084" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Email Address *</label>
+                            <input type="email" name="email" class="form-control" placeholder="e.g. student@college.edu" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Phone Number *</label>
+                            <input type="tel" name="phone" class="form-control" placeholder="e.g. +91 9876543210" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Department / Branch *</label>
+                            <select name="department" class="form-select" required>
+                                <option value="Computer Science & Engineering">Computer Science &amp; Engineering</option>
+                                <option value="Information Technology">Information Technology</option>
+                                <option value="Electronics & Communication">Electronics &amp; Communication</option>
+                                <option value="Electrical Engineering">Electrical Engineering</option>
+                                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                <option value="Civil Engineering">Civil Engineering</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Graduation Batch *</label>
+                            <input type="number" name="batchYear" class="form-control" value="2025" min="2020" max="2030" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Current CGPA *</label>
+                            <input type="number" step="0.01" name="cgpa" class="form-control" placeholder="e.g. 8.50" min="0" max="10" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Account Password *</label>
+                            <input type="password" name="password" class="form-control" placeholder="At least 6 characters" minlength="6" required>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold shadow-sm">
+                            Create Student Account <i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="text-center mt-3">
+                <span class="text-muted small">Already registered?</span>
+                <a th:href="@{/login}" class="small fw-semibold text-primary text-decoration-none">Sign in here</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="fragments/header :: footer"></footer>
+<div th:replace="fragments/header :: scripts"></div>
+</body>
+</html>

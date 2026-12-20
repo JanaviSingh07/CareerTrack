@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('Quiz Results')"></head>
+<body class="bg-light">
+
+<div th:replace="fragments/header :: topbar"></div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <!-- Score Card -->
+            <div class="card border-0 shadow-sm rounded-4 p-5 bg-white text-center mb-4">
+                <div class="feature-icon mx-auto mb-3" 
+                     th:classappend="${result.scorePercentage >= 75 ? 'bg-success text-white' : (result.scorePercentage >= 50 ? 'bg-warning text-dark' : 'bg-danger text-white')}">
+                    <i class="bi bi-trophy-fill fs-2"></i>
+                </div>
+
+                <h3 class="fw-bold mb-1" th:text="${result.scorePercentage >= 75 ? 'Excellent Performance!' : (result.scorePercentage >= 50 ? 'Good Effort!' : 'Needs Revision!')}">Performance</h3>
+                <p class="text-muted small mb-4" th:text="${'Quiz Category: ' + result.category}">Category</p>
+
+                <div class="row g-3 justify-content-center mb-4">
+                    <div class="col-4 col-md-3">
+                        <div class="p-3 bg-light rounded-4 border">
+                            <div class="text-muted small">Score</div>
+                            <div class="fs-4 fw-bold text-primary" th:text="${result.correctAnswers + '/' + result.totalQuestions}">5/6</div>
+                        </div>
+                    </div>
+                    <div class="col-4 col-md-3">
+                        <div class="p-3 bg-light rounded-4 border">
+                            <div class="text-muted small">Accuracy</div>
+                            <div class="fs-4 fw-bold text-success" th:text="${result.scorePercentage + '%'}">83%</div>
+                        </div>
+                    </div>
+                    <div class="col-4 col-md-3">
+                        <div class="p-3 bg-light rounded-4 border">
+                            <div class="text-muted small">Time Taken</div>
+                            <div class="fs-4 fw-bold text-dark" th:text="${result.timeSpentSeconds + 's'}">45s</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-3">
+                    <a th:href="@{/student/preparation}" class="btn btn-outline-primary rounded-pill px-4 fw-semibold">
+                        Back to Preparation Hub
+                    </a>
+                    <a th:href="@{/student/readiness}" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                        View Updated Readiness Score &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <!-- Detailed Question-by-Question Review -->
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-card-checklist text-primary me-2"></i> Detailed Answer Review &amp; Explanations</h5>
+
+            <div th:each="q, stat : ${questions}" class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-light text-dark border fw-bold" th:text="${'Question ' + (stat.index + 1)}">Q1</span>
+                    <span class="badge" 
+                          th:classappend="${userAnswers.get(q.id) != null && userAnswers.get(q.id).equalsIgnoreCase(q.correctOption) ? 'bg-success' : 'bg-danger'}"
+                          th:text="${userAnswers.get(q.id) != null && userAnswers.get(q.id).equalsIgnoreCase(q.correctOption) ? 'Correct (+1)' : 'Incorrect (0)'}">Result</span>
+                </div>
+
+                <h6 class="fw-bold text-dark mb-3 lh-base" th:text="${q.questionText}">Question text</h6>
+
+                <div class="small mb-3">
+                    <div class="mb-1"><strong>Your Answer:</strong> <span th:text="${userAnswers.get(q.id) != null ? userAnswers.get(q.id) : 'Not answered'}">Option</span></div>
+                    <div><strong>Correct Answer:</strong> <span class="badge bg-success-subtle text-success fw-bold" th:text="${q.correctOption}">A</span></div>
+                </div>
+
+                <div class="bg-light p-3 rounded-3 border">
+                    <strong class="small text-dark d-block mb-1"><i class="bi bi-lightbulb-fill text-warning me-1"></i> Explanation:</strong>
+                    <p class="small text-muted mb-0" th:text="${q.explanation}">Explanation of step by step solution.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="fragments/header :: footer"></footer>
+<div th:replace="fragments/header :: scripts"></div>
+</body>
+</html>

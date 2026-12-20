@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('Placement Readiness Score')"></head>
+<body class="bg-light">
+
+<div th:replace="fragments/header :: topbar"></div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-2 d-none d-lg-block p-0">
+            <div th:replace="fragments/sidebar :: studentSidebar('readiness')"></div>
+        </div>
+
+        <main class="col-lg-10 ms-sm-auto px-md-4 py-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Placement Readiness Score</h4>
+                    <p class="text-muted small mb-0">Deterministic algorithmic index measuring your campus placement preparedness.</p>
+                </div>
+            </div>
+
+            <!-- Overall Score Hero Banner -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center border-end">
+                        <div class="display-3 fw-extrabold text-primary mb-1" th:text="${report.totalScore}">85</div>
+                        <div class="fs-6 fw-bold text-dark">Overall Readiness Score</div>
+                        <div class="text-muted small">Out of 100 Maximum Points</div>
+                        <div class="mt-2">
+                            <span class="badge px-3 py-1 rounded-pill" 
+                                  th:classappend="${report.totalScore >= 80 ? 'bg-success' : (report.totalScore >= 60 ? 'bg-primary' : 'bg-warning text-dark')}"
+                                  th:text="${report.totalScore >= 80 ? 'Placement Ready' : (report.totalScore >= 60 ? 'Good Progress' : 'Needs Preparation')}">Placement Ready</span>
+                        </div>
+                    </div>
+                    <div class="col-md-8 ps-md-4 mt-3 mt-md-0">
+                        <h6 class="fw-bold mb-3">Formula Breakdown (Weighted Components)</h6>
+                        
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span><i class="bi bi-person-circle me-1"></i> Student Profile Completeness</span>
+                                <span class="fw-bold" th:text="${report.profileScore + ' / 20 pts'}">18 / 20 pts</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-info" th:style="'width:' + (${report.profileScore} * 5) + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span><i class="bi bi-file-earmark-pdf me-1"></i> Primary Verified Resume Uploaded</span>
+                                <span class="fw-bold" th:text="${report.resumeScore + ' / 15 pts'}">15 / 15 pts</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-success" th:style="'width:' + (${report.resumeScore} / 15.0 * 100) + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span><i class="bi bi-code-slash me-1"></i> Technical Skills &amp; Proficiency</span>
+                                <span class="fw-bold" th:text="${report.skillsScore + ' / 20 pts'}">16 / 20 pts</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-primary" th:style="'width:' + (${report.skillsScore} * 5) + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span><i class="bi bi-calculator me-1"></i> Aptitude Test Accuracy &amp; Practice Hours</span>
+                                <span class="fw-bold" th:text="${report.aptitudeScore + ' / 25 pts'}">20 / 25 pts</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-warning" th:style="'width:' + (${report.aptitudeScore} / 25.0 * 100) + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span><i class="bi bi-briefcase me-1"></i> Application Pipeline &amp; Interview Activity</span>
+                                <span class="fw-bold" th:text="${report.pipelineScore + ' / 20 pts'}">16 / 20 pts</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-danger" th:style="'width:' + (${report.pipelineScore} * 5) + '%'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actionable Recommendations -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-lightbulb-fill text-warning me-2"></i> Tailored Action Items to Improve Your Score</h6>
+                <div class="row g-3">
+                    <div class="col-12" th:each="rec : ${report.recommendations}">
+                        <div class="p-3 rounded-3 bg-light border d-flex align-items-center gap-3">
+                            <i class="bi bi-arrow-right-circle-fill text-primary fs-5"></i>
+                            <span class="small fw-semibold text-dark" th:text="${rec}">Recommendation</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<footer th:replace="fragments/header :: footer"></footer>
+<div th:replace="fragments/header :: scripts"></div>
+</body>
+</html>

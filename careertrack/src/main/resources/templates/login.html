@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('Sign In')"></head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+<div class="container my-auto py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="text-center mb-4">
+                <a th:href="@{/}" class="d-inline-flex align-items-center gap-2 text-decoration-none">
+                    <span class="brand-badge"><i class="bi bi-mortarboard-fill"></i></span>
+                    <span class="fs-3 fw-bold text-dark">Career<span class="text-primary">Track</span></span>
+                </a>
+                <p class="text-muted small mt-1">Sign in to access your placement dashboard</p>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <div th:if="${errorMessage}" class="alert alert-danger py-2 small mb-3" th:text="${errorMessage}"></div>
+                <div th:if="${successMessage}" class="alert alert-success py-2 small mb-3" th:text="${successMessage}"></div>
+                <div th:if="${param.registered}" class="alert alert-success py-2 small mb-3">
+                    Registration successful! You can now log in with your credentials.
+                </div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+                            <input type="email" id="emailInput" name="username" class="form-control border-start-0" placeholder="student@careertrack.com" required autofocus>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label class="form-label small fw-semibold">Password</label>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+                            <input type="password" id="passwordInput" name="password" class="form-control border-start-0" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold shadow-sm">
+                        Sign In <i class="bi bi-box-arrow-in-right ms-1"></i>
+                    </button>
+                </form>
+
+                <!-- One-click Demo Login Helper -->
+                <div class="mt-4 pt-3 border-top text-center">
+                    <span class="text-muted small fw-semibold d-block mb-2">Quick Demo One-Click Fill:</span>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-primary btn-sm w-50 rounded-pill" onclick="fillStudent()">
+                            <i class="bi bi-person-fill"></i> Student Demo
+                        </button>
+                        <button type="button" class="btn btn-outline-dark btn-sm w-50 rounded-pill" onclick="fillAdmin()">
+                            <i class="bi bi-shield-lock-fill"></i> Admin Demo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-3">
+                <span class="text-muted small">New student?</span>
+                <a th:href="@{/register}" class="small fw-semibold text-primary text-decoration-none">Create an account</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="fragments/header :: footer"></footer>
+<div th:replace="fragments/header :: scripts"></div>
+
+</body>
+</html>

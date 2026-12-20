@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('Smart Campus Placement &amp; Career Tracker')"></head>
+<body class="bg-light">
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top py-3">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-primary" th:href="@{/}">
+            <span class="brand-badge"><i class="bi bi-mortarboard-fill"></i></span>
+            <span class="fs-4">Career<span class="text-dark">Track</span></span>
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-3">
+                <li class="nav-item"><a class="nav-link fw-medium" href="#features">Features</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium" href="#how-it-works">How It Works</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium" href="#stats">Campus Stats</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium" href="#testimonials">Testimonials</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium" href="#faq">FAQ</a></li>
+            </ul>
+            <div class="d-flex gap-2">
+                <a th:href="@{/login}" class="btn btn-outline-primary px-4 rounded-pill fw-semibold">Log In</a>
+                <a th:href="@{/register}" class="btn btn-primary px-4 rounded-pill fw-semibold shadow-sm">Get Started</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section py-5 bg-white border-bottom">
+    <div class="container py-lg-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill mb-3 fw-bold">
+                    <i class="bi bi-stars me-1"></i> Smart Placement &amp; Career Management Platform
+                </div>
+                <h1 class="display-4 fw-extrabold text-dark tracking-tight mb-3">
+                    Your Career. <br>
+                    <span class="text-primary">Your Progress.</span> <br>
+                    Your Future.
+                </h1>
+                <p class="lead text-muted mb-4">
+                    CareerTrack simplifies your entire college placement journey. Track applications, organize interviews, manage resumes, practice aptitude mock tests, and boost your Placement Readiness Score.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    <a th:href="@{/register}" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm fw-bold">
+                        Start Your Placement Journey <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                    <a th:href="@{/login}" class="btn btn-light btn-lg rounded-pill px-4 border fw-semibold">
+                        Sign In with Demo Account
+                    </a>
+                </div>
+                <div class="d-flex align-items-center gap-3 text-muted small">
+                    <div><i class="bi bi-check-circle-fill text-success me-1"></i> Real-time Application Pipeline</div>
+                    <div><i class="bi bi-check-circle-fill text-success me-1"></i> Algorithmic Readiness Score</div>
+                    <div><i class="bi bi-check-circle-fill text-success me-1"></i> Aptitude Test Simulator</div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden preview-card">
+                    <div class="card-header bg-dark text-white d-flex align-items-center justify-content-between py-2 px-3">
+                        <div class="d-flex gap-2">
+                            <span class="dot bg-danger"></span>
+                            <span class="dot bg-warning"></span>
+                            <span class="dot bg-success"></span>
+                        </div>
+                        <span class="small opacity-75 font-monospace">careertrack.app/student/dashboard</span>
+                        <span></span>
+                    </div>
+                    <div class="card-body p-4 bg-light">
+                        <!-- Mini Preview Dashboard inside Hero -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-4">
+                                <div class="bg-white p-3 rounded-3 shadow-sm border text-center">
+                                    <div class="text-muted small fw-semibold">Applications</div>
+                                    <div class="fs-4 fw-bold text-primary">12</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="bg-white p-3 rounded-3 shadow-sm border text-center">
+                                    <div class="text-muted small fw-semibold">Interviews</div>
+                                    <div class="fs-4 fw-bold text-success">3</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="bg-white p-3 rounded-3 shadow-sm border text-center">
+                                    <div class="text-muted small fw-semibold">Readiness</div>
+                                    <div class="fs-4 fw-bold text-indigo">88%</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-3 rounded-3 shadow-sm border mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold small text-dark">Upcoming Technical Interview</span>
+                                <span class="badge bg-warning-subtle text-warning-emphasis">In 2 Days</span>
+                            </div>
+                            <div class="small text-muted"><i class="bi bi-building me-1"></i> Google India &bull; Software Engineer</div>
+                            <div class="small text-muted"><i class="bi bi-camera-video me-1"></i> Online Google Meet &bull; 02:30 PM</div>
+                        </div>
+                        <div class="bg-white p-3 rounded-3 shadow-sm border">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-semibold small">Placement Readiness Progress</span>
+                                <span class="fw-bold text-success small">88/100</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-success" style="width: 88%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="py-5">
+    <div class="container py-lg-4">
+        <div class="text-center max-w-xl mx-auto mb-5">
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-semibold">All-In-One Toolkit</span>
+            <h2 class="display-6 fw-bold mt-2">Engineered For Campus Placement Success</h2>
+            <p class="text-muted">Everything a candidate and placement department needs to streamline campus placements.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-3 hover-lift">
+                    <div class="card-body">
+                        <div class="feature-icon bg-primary text-white rounded-3 mb-3">
+                            <i class="bi bi-kanban fs-4"></i>
+                        </div>
+                        <h5 class="fw-bold">Job Application Tracker</h5>
+                        <p class="text-muted small">
+                            Never lose track of a job application. Organize company deadlines, salary packages, interview rounds, and statuses from Interested to Offer Received.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-3 hover-lift">
+                    <div class="card-body">
+                        <div class="feature-icon bg-success text-white rounded-3 mb-3">
+                            <i class="bi bi-calendar2-check fs-4"></i>
+                        </div>
+                        <h5 class="fw-bold">Interview Management</h5>
+                        <p class="text-muted small">
+                            Schedule coding tests, technical interviews, and HR discussions. Maintain notes, meeting links, preparation strategies, and feedback notes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-3 hover-lift">
+                    <div class="card-body">
+                        <div class="feature-icon bg-info text-white rounded-3 mb-3">
+                            <i class="bi bi-file-earmark-pdf fs-4"></i>
+                        </div>
+                        <h5 class="fw-bold">Multi-Version Resumes</h5>
+                        <p class="text-muted small">
+                            Upload and store role-specific PDF resumes (Full-Stack, Data Science, Core). Designate a primary verified resume for campus recruitment drives.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-3 hover-lift">
+                    <div class="card-body">
+                        <div class="feature-icon bg-warning text-white rounded-3 mb-3">
+                            <i class="bi bi-patch-check fs-4"></i>
+                        </div>
+                        <h5 class="fw-bold">Skills &amp; Certifications</h5>
+                        <p class="text-muted small">
+                            Map out your technical stack with interactive proficiency meters. Log verified certifications from AWS, Oracle, HackerRank, and Coursera.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-3 hover-lift">
+                    <div class="card-body">
+                        <div class="feature-icon bg-danger text-white rounded-3 mb-3">
+                            <i class="bi bi-ui-checks-grid fs-4"></i>
+                        </div>
+                        <h5 class="fw-bold">Aptitude Quiz Simulator</h5>
+                        <p class="text-muted small">
+                            Practice real placement questions covering Quantitative Aptitude, Logical Reasoning, Verbal Ability, and Data Structures &amp; Algorithms with instant scoring.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-3 hover-lift">
+                    <div class="card-body">
+                        <div class="feature-icon bg-indigo text-white rounded-3 mb-3">
+                            <i class="bi bi-speedometer fs-4"></i>
+                        </div>
+                        <h5 class="fw-bold">Placement Readiness Score</h5>
+                        <p class="text-muted small">
+                            Our deterministic engine evaluates profile completion, resume readiness, skill coverage, and mock test scores to compute an actionable 0-100 readiness index.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section id="how-it-works" class="py-5 bg-white border-top border-bottom">
+    <div class="container py-lg-4">
+        <div class="text-center mb-5">
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-semibold">Step-by-Step</span>
+            <h2 class="display-6 fw-bold mt-2">How CareerTrack Guides You to Success</h2>
+        </div>
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <div class="p-4 rounded-4 bg-light h-100 border">
+                    <div class="step-badge mb-3">1</div>
+                    <h6 class="fw-bold">Create Student Profile</h6>
+                    <p class="text-muted small">Add your department, CGPA, graduation batch, technical skills, and upload your primary PDF resume.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4 rounded-4 bg-light h-100 border">
+                    <div class="step-badge mb-3">2</div>
+                    <h6 class="fw-bold">Track Applications</h6>
+                    <p class="text-muted small">Apply to campus placement drives and off-campus opportunities. Keep statuses organized across every stage.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4 rounded-4 bg-light h-100 border">
+                    <div class="step-badge mb-3">3</div>
+                    <h6 class="fw-bold">Practice Aptitude Tests</h6>
+                    <p class="text-muted small">Take curated mock tests in Quantitative, Logical, Verbal, and DSA to bolster your placement readiness.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4 rounded-4 bg-light h-100 border">
+                    <div class="step-badge mb-3">4</div>
+                    <h6 class="fw-bold">Ace Interviews &amp; Offers</h6>
+                    <p class="text-muted small">Receive automatic interview reminders, prepare with personalized recommendations, and celebrate offer letters!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section id="stats" class="py-5 bg-primary text-white">
+    <div class="container py-4">
+        <div class="row g-4 text-center">
+            <div class="col-6 col-md-3">
+                <div class="display-5 fw-extrabold mb-1">94%</div>
+                <div class="text-white-50 fw-medium">Placement Rate</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="display-5 fw-extrabold mb-1">250+</div>
+                <div class="text-white-50 fw-medium">Partner Companies</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="display-5 fw-extrabold mb-1">15,000+</div>
+                <div class="text-white-50 fw-medium">Mock Tests Taken</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="display-5 fw-extrabold mb-1">18.5 LPA</div>
+                <div class="text-white-50 fw-medium">Highest Package</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section id="testimonials" class="py-5 bg-light">
+    <div class="container py-lg-4">
+        <div class="text-center mb-5">
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-semibold">Student Experiences</span>
+            <h2 class="display-6 fw-bold mt-2">Loved by Placed Students</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                    <div class="text-warning mb-2">
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="text-muted small">
+                        "The application tracker kept me sane when applying to 40+ companies. The readiness score showed me exactly what I was missing in aptitude practice."
+                    </p>
+                    <div class="d-flex align-items-center gap-3 mt-auto pt-3 border-top">
+                        <div class="avatar-circle">A</div>
+                        <div>
+                            <div class="fw-bold small">Aman Verma</div>
+                            <div class="text-muted small">Placed at Microsoft &bull; 2024 Batch</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                    <div class="text-warning mb-2">
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="text-muted small">
+                        "The aptitude simulator with real explanations helped me clear Google's first round with flying colors. CareerTrack is an essential tool for all engineering students."
+                    </p>
+                    <div class="d-flex align-items-center gap-3 mt-auto pt-3 border-top">
+                        <div class="avatar-circle">P</div>
+                        <div>
+                            <div class="fw-bold small">Priya Nair</div>
+                            <div class="text-muted small">Placed at Google India &bull; 2024 Batch</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                    <div class="text-warning mb-2">
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="text-muted small">
+                        "As a placement coordinator, having the admin dashboard to monitor college-wide student readiness and broadcast drives in one click made our placement season 10x easier."
+                    </p>
+                    <div class="d-flex align-items-center gap-3 mt-auto pt-3 border-top">
+                        <div class="avatar-circle">R</div>
+                        <div>
+                            <div class="fw-bold small">Rohan Mehta</div>
+                            <div class="text-muted small">Placement Coordinator &bull; Placed at Cisco</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Accordion -->
+<section id="faq" class="py-5 bg-white border-top">
+    <div class="container py-lg-4">
+        <div class="text-center mb-5">
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-semibold">Have Questions?</span>
+            <h2 class="display-6 fw-bold mt-2">Frequently Asked Questions</h2>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="accordion accordion-flush shadow-sm rounded-4 border overflow-hidden" id="faqAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                How is the Placement Readiness Score calculated?
+                            </button>
+                        </h2>
+                        <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted small">
+                                The score is deterministically computed based on 5 weighted pillars: Profile Completeness (20%), Primary Verified Resume Upload (15%), Technical Skills &amp; Proficiency (20%), Mock Aptitude Performance &amp; Study Hours (25%), and Active Application/Interview Pipeline (20%).
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                Can I maintain multiple resume versions?
+                            </button>
+                        </h2>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted small">
+                                Yes! You can upload multiple PDF resumes tailored for different job profiles (e.g., Software Engineering, Data Analyst, Cloud Practitioner) and designate one as your Primary Resume for campus drives.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                Are the aptitude quiz questions based on real placement papers?
+                            </button>
+                        </h2>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted small">
+                                Yes. All questions across Quantitative Aptitude, Logical Reasoning, Verbal Ability, and Technical Data Structures are curated from standard Tier-1 company campus recruitment tests with detailed step-by-step explanations.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-light border-top">
+    <div class="container text-center py-4">
+        <h3 class="fw-bold mb-3">Ready to Land Your Dream Campus Placement?</h3>
+        <p class="text-muted max-w-lg mx-auto mb-4">Join hundreds of successful candidates tracking their career milestones with CareerTrack.</p>
+        <a th:href="@{/register}" class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm fw-bold">
+            Create Free Account Now
+        </a>
+    </div>
+</section>
+
+<footer th:replace="fragments/header :: footer"></footer>
+<div th:replace="fragments/header :: scripts"></div>
+</body>
+</html>

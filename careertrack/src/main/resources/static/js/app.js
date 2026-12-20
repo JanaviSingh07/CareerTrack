@@ -1,0 +1,10 @@
+﻿// CareerTrack Frontend Interactivity
+document.addEventListener('DOMContentLoaded', function () {
+    // Enable Bootstrap tooltips if any
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    console.log("CareerTrack Platform UI Loaded.");
+});

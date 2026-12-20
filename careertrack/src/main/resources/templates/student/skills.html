@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('Skills & Certifications')"></head>
+<body class="bg-light">
+
+<div th:replace="fragments/header :: topbar"></div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-2 d-none d-lg-block p-0">
+            <div th:replace="fragments/sidebar :: studentSidebar('skills')"></div>
+        </div>
+
+        <main class="col-lg-10 ms-sm-auto px-md-4 py-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Skills &amp; Certifications</h4>
+                    <p class="text-muted small mb-0">Showcase your technical competencies and verified credentials to campus recruiters.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary rounded-pill px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#addCertModal">
+                        <i class="bi bi-patch-check me-1"></i> Add Certification
+                    </button>
+                    <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#addSkillModal">
+                        <i class="bi bi-plus-lg me-1"></i> Add Skill
+                    </button>
+                </div>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> <span th:text="${successMessage}">Success</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- Skills Grid -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-code-slash text-primary me-2"></i> Technical &amp; Core Skills</h6>
+
+                <div th:if="${#lists.isEmpty(skills)}" class="text-center py-4 text-muted small">
+                    <i class="bi bi-award fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                    No skills added yet. Add at least 4 skills to boost your placement readiness score!
+                </div>
+
+                <div class="row g-3" th:if="${!#lists.isEmpty(skills)}">
+                    <div class="col-md-6 col-lg-4" th:each="s : ${skills}">
+                        <div class="p-3 rounded-4 bg-light border h-100">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0" th:text="${s.skillName}">Java</h6>
+                                    <span class="small text-muted" th:text="${s.category}">Programming Languages</span>
+                                </div>
+                                <span class="badge" 
+                                      th:classappend="${s.proficiency == 'Expert' ? 'bg-success' : (s.proficiency == 'Advanced' ? 'bg-primary' : (s.proficiency == 'Intermediate' ? 'bg-info text-dark' : 'bg-secondary'))}"
+                                      th:text="${s.proficiency}">Advanced</span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <div class="progress flex-fill" style="height: 6px;">
+                                    <div class="progress-bar bg-primary" th:style="'width:' + ${s.proficiencyPercent} + '%'"></div>
+                                </div>
+                                <span class="small text-muted fw-bold" th:text="${s.proficiencyPercent + '%'}">75%</span>
+                            </div>
+
+                            <div class="text-end pt-1">
+                                <form method="post" th:action="@{'/student/skills/delete-skill/' + ${s.id}}" class="d-inline"><button type="submit" class="text-danger small text-decoration-none" onclick="return confirm('Delete this skill?');">
+                                    <i class="bi bi-trash"></i> Remove
+                                </button></form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Certifications List -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-patch-check-fill text-warning me-2"></i> Verified Certifications</h6>
+
+                <div th:if="${#lists.isEmpty(certifications)}" class="text-center py-4 text-muted small">
+                    <i class="bi bi-award fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                    No certifications added yet.
+                </div>
+
+                <div class="row g-3" th:if="${!#lists.isEmpty(certifications)}">
+                    <div class="col-md-6" th:each="c : ${certifications}">
+                        <div class="card border rounded-4 p-3 bg-light-subtle h-100">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-1" th:text="${c.title}">AWS Certified Solutions Architect</h6>
+                                    <div class="text-muted small" th:text="${'Issued by: ' + c.issuingOrganization}">AWS</div>
+                                </div>
+                                <form method="post" th:action="@{'/student/skills/delete-cert/' + ${c.id}}" class="d-inline"><button type="submit" class="text-danger small" onclick="return confirm('Delete certification?');">
+                                    <i class="bi bi-trash"></i>
+                                </button></form>
+                            </div>
+                            <div class="small text-muted mt-2">
+                                <span th:if="${c.issueDate}"><i class="bi bi-calendar3 me-1"></i> <span th:text="${c.issueDate}">Date</span></span>
+                                <span th:if="${c.credentialId}" class="ms-3"><i class="bi bi-hash me-1"></i> ID: <span th:text="${c.credentialId}">ID</span></span>
+                            </div>
+                            <div class="mt-3 pt-2 border-top" th:if="${c.credentialUrl}">
+                                <a th:href="${c.credentialUrl}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2 small">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i> Verify Credential
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Add Skill Modal -->
+<div class="modal fade" id="addSkillModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Add Technical Skill</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form th:action="@{/student/skills/add-skill}" th:object="${newSkill}" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Skill Name *</label>
+                        <input type="text" th:field="*{skillName}" class="form-control" placeholder="e.g. Java, React, Docker, Spring Boot" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Category *</label>
+                        <select th:field="*{category}" class="form-select" required>
+                            <option value="Programming Languages">Programming Languages</option>
+                            <option value="Web Technologies">Web Technologies</option>
+                            <option value="Databases & Cloud">Databases &amp; Cloud</option>
+                            <option value="Core Computer Science">Core Computer Science</option>
+                            <option value="Soft Skills">Soft Skills &amp; Communication</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Proficiency Level *</label>
+                        <select th:field="*{proficiency}" class="form-select" required>
+                            <option value="Beginner">Beginner (Basic understanding)</option>
+                            <option value="Intermediate" selected>Intermediate (Hands-on experience)</option>
+                            <option value="Advanced">Advanced (Extensive project expertise)</option>
+                            <option value="Expert">Expert (Production level mastery)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">Save Skill</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add Certification Modal -->
+<div class="modal fade" id="addCertModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Add Verified Certification</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form th:action="@{/student/skills/add-cert}" th:object="${newCert}" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Certification Title *</label>
+                        <input type="text" th:field="*{title}" class="form-control" placeholder="e.g. AWS Certified Solutions Architect" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Issuing Organization *</label>
+                        <input type="text" th:field="*{issuingOrganization}" class="form-control" placeholder="e.g. Amazon Web Services, Oracle, Coursera" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Issue Date</label>
+                        <input type="date" th:field="*{issueDate}" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Credential ID</label>
+                        <input type="text" th:field="*{credentialId}" class="form-control" placeholder="e.g. AWS-889410">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Verification URL</label>
+                        <input type="url" th:field="*{credentialUrl}" class="form-control" placeholder="https://aws.amazon.com/verification">
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">Save Certification</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="fragments/header :: footer"></footer>
+<div th:replace="fragments/header :: scripts"></div>
+</body>
+</html>

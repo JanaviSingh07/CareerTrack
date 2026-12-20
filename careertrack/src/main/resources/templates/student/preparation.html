@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('Aptitude & Placement Preparation')"></head>
+<body class="bg-light">
+
+<div th:replace="fragments/header :: topbar"></div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-2 d-none d-lg-block p-0">
+            <div th:replace="fragments/sidebar :: studentSidebar('preparation')"></div>
+        </div>
+
+        <main class="col-lg-10 ms-sm-auto px-md-4 py-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Aptitude &amp; Placement Preparation</h4>
+                    <p class="text-muted small mb-0">Master recruitment tests with timed mock quizzes and practice session tracking.</p>
+                </div>
+                <div>
+                    <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#logSessionModal">
+                        <i class="bi bi-clock-history me-1"></i> Log Study Session
+                    </button>
+                </div>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> <span th:text="${successMessage}">Success</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- Quiz Portal Cards -->
+            <div class="mb-5">
+                <h5 class="fw-bold text-dark mb-3"><i class="bi bi-lightning-charge-fill text-warning me-2"></i> Take Aptitude &amp; Technical Quizzes</h5>
+                <div class="row g-4">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 hover-lift">
+                            <div class="feature-icon bg-primary text-white rounded-3 mb-3">
+                                <i class="bi bi-calculator fs-4"></i>
+                            </div>
+                            <h6 class="fw-bold text-dark">Quantitative Aptitude</h6>
+                            <p class="text-muted small">Time &amp; Work, Speed-Distance, Profit/Loss, Percentages, Probability.</p>
+                            <a th:href="@{/student/preparation/quiz(category='QUANTITATIVE')}" class="btn btn-outline-primary btn-sm rounded-pill w-100 mt-auto fw-bold">
+                                Start Quiz &rarr;
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 hover-lift">
+                            <div class="feature-icon bg-success text-white rounded-3 mb-3">
+                                <i class="bi bi-puzzle fs-4"></i>
+                            </div>
+                            <h6 class="fw-bold text-dark">Logical Reasoning</h6>
+                            <p class="text-muted small">Number series, Syllogisms, Blood relations, Directions, Seating.</p>
+                            <a th:href="@{/student/preparation/quiz(category='LOGICAL')}" class="btn btn-outline-success btn-sm rounded-pill w-100 mt-auto fw-bold">
+                                Start Quiz &rarr;
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 hover-lift">
+                            <div class="feature-icon bg-info text-white rounded-3 mb-3">
+                                <i class="bi bi-translate fs-4"></i>
+                            </div>
+                            <h6 class="fw-bold text-dark">Verbal Ability</h6>
+                            <p class="text-muted small">Spotting errors, Reading comprehension, Vocabulary, Idioms.</p>
+                            <a th:href="@{/student/preparation/quiz(category='VERBAL')}" class="btn btn-outline-info btn-sm rounded-pill w-100 mt-auto fw-bold">
+                                Start Quiz &rarr;
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 hover-lift">
+                            <div class="feature-icon bg-danger text-white rounded-3 mb-3">
+                                <i class="bi bi-code-square fs-4"></i>
+                            </div>
+                            <h6 class="fw-bold text-dark">Data Structures &amp; Core CS</h6>
+                            <p class="text-muted small">Time complexity, Trees, Graphs, Linked Lists, SQL, OOP concepts.</p>
+                            <a th:href="@{/student/preparation/quiz(category='TECHNICAL_DSA')}" class="btn btn-outline-danger btn-sm rounded-pill w-100 mt-auto fw-bold">
+                                Start Quiz &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Results History & Study Logs -->
+            <div class="row g-4">
+                <!-- Quiz History -->
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary me-2"></i> Past Quiz Attempts</h6>
+                            <span class="badge bg-light text-muted small" th:text="${'Avg: ' + (averageScore != null ? #numbers.formatDecimal(averageScore, 1, 1) : 0) + '%'}">Avg: 85%</span>
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(results)}" class="text-center py-4 text-muted small">
+                            No quiz attempts yet. Choose a category above and test your knowledge!
+                        </div>
+
+                        <div class="table-responsive" th:if="${!#lists.isEmpty(results)}">
+                            <table class="table table-hover align-middle mb-0 small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Category</th>
+                                        <th>Score</th>
+                                        <th>Accuracy</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="res : ${results}">
+                                        <td class="fw-semibold" th:text="${res.category}">QUANTITATIVE</td>
+                                        <td th:text="${res.correctAnswers + '/' + res.totalQuestions}">5/6</td>
+                                        <td>
+                                            <span class="badge" th:classappend="${res.scorePercentage >= 75 ? 'bg-success' : (res.scorePercentage >= 50 ? 'bg-warning text-dark' : 'bg-danger')}" th:text="${res.scorePercentage + '%'}">83.3%</span>
+                                        </td>
+                                        <td class="text-muted" th:text="${#temporals.format(res.completedAt, 'MMM dd, HH:mm')}">Nov 07</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Practice Sessions Log -->
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0"><i class="bi bi-journal-text text-primary me-2"></i> Logged Practice Sessions</h6>
+                            <span class="badge bg-light text-muted small" th:text="${'Total: ' + (totalMinutes != null ? totalMinutes / 60 : 0) + ' hrs'}">Total: 4 hrs</span>
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(sessions)}" class="text-center py-4 text-muted small">
+                            No study sessions logged. Keep track of daily practice hours!
+                        </div>
+
+                        <div class="table-responsive" th:if="${!#lists.isEmpty(sessions)}">
+                            <table class="table table-hover align-middle mb-0 small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Topic</th>
+                                        <th>Category</th>
+                                        <th>Duration</th>
+                                        <th>Date</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="ses : ${sessions}">
+                                        <td class="fw-semibold text-truncate" style="max-width: 150px;" th:text="${ses.topic}">DP Knapsack</td>
+                                        <td class="text-muted" th:text="${ses.category}">DSA</td>
+                                        <td th:text="${ses.studyMinutes + ' mins'}">90 mins</td>
+                                        <td class="text-muted" th:text="${ses.sessionDate}">2026-11-06</td>
+                                        <td class="text-end">
+                                            <form method="post" th:action="@{'/student/preparation/delete-session/' + ${ses.id}}" class="d-inline"><button type="submit" class="text-danger" onclick="return confirm('Delete log?');">
+                                                <i class="bi bi-trash"></i>
+                                            </button></form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Log Study Session Modal -->
+<div class="modal fade" id="logSessionModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Log Preparation Session</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form th:action="@{/student/preparation/log-session}" th:object="${newSession}" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Topic Covered *</label>
+                        <input type="text" th:field="*{topic}" class="form-control" placeholder="e.g. Graph Algorithms / Syllogisms" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Category *</label>
+                        <select th:field="*{category}" class="form-select" required>
+                            <option value="Data Structures & Algorithms">Data Structures &amp; Algorithms</option>
+                            <option value="Quantitative Aptitude">Quantitative Aptitude</option>
+                            <option value="Logical Reasoning">Logical Reasoning</option>
+                            <option value="Verbal Ability">Verbal Ability</option>
+                            <option value="Core CS & System Design">Core CS &amp; System Design</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Duration (Minutes) *</label>
+                        <input type="number" th:field="*{studyMinutes}" class="form-control" min="15" max="600" value="60" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Date</label>
+                        <input type="date" th:field="*{sessionDate}" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Notes / Questions Practiced</label>
+                        <textarea th:field="*{notes}" rows="2" class="form-control" placeholder="Solved 5 problems on LeetCode..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">Save Session</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="fragments/header :: footer"></footer>
+<div th:replace="fragments/header :: scripts"></div>
+</body>
+</html>

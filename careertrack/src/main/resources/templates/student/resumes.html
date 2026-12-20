@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('Resume Management')"></head>
+<body class="bg-light">
+
+<div th:replace="fragments/header :: topbar"></div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-2 d-none d-lg-block p-0">
+            <div th:replace="fragments/sidebar :: studentSidebar('resumes')"></div>
+        </div>
+
+        <main class="col-lg-10 ms-sm-auto px-md-4 py-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Resume Management</h4>
+                    <p class="text-muted small mb-0">Maintain role-tailored PDF resumes and designate your primary campus drive resume.</p>
+                </div>
+                <div>
+                    <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#uploadResumeModal">
+                        <i class="bi bi-cloud-arrow-up me-1"></i> Upload PDF Resume
+                    </button>
+                </div>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> <span th:text="${successMessage}">Success</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> <span th:text="${errorMessage}">Error</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- Primary Resume Highlight Card -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4 border-start border-success border-4" th:if="${primaryResume != null}">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="feature-icon bg-success text-white rounded-3">
+                            <i class="bi bi-file-earmark-check-fill fs-3"></i>
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center gap-2">
+                                <h5 class="fw-bold text-dark mb-0" th:text="${primaryResume.description}">Full-Stack Dev Resume</h5>
+                                <span class="badge bg-success rounded-pill px-3 py-1">PRIMARY RESUME</span>
+                            </div>
+                            <div class="text-muted small mt-1">
+                                File: <span class="fw-semibold text-dark" th:text="${primaryResume.originalFileName}">resume.pdf</span> &bull; 
+                                Version: <span class="badge bg-light text-dark border" th:text="${primaryResume.versionTag}">v1.0</span> &bull; 
+                                Uploaded on: <span th:text="${#temporals.format(primaryResume.uploadedAt, 'MMM dd, yyyy')}">Nov 07, 2026</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <a th:href="@{'/student/resumes/download/' + ${primaryResume.id}}" class="btn btn-outline-success rounded-pill px-4 fw-bold">
+                            <i class="bi bi-download me-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Resumes List -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <h6 class="fw-bold mb-3">All Uploaded Resumes</h6>
+
+                <div th:if="${#lists.isEmpty(resumes)}" class="text-center py-5 text-muted">
+                    <i class="bi bi-file-earmark-pdf fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                    <h6>No resumes uploaded yet</h6>
+                    <p class="small text-muted mb-3">Upload your PDF resume to boost your Placement Readiness Score by 15 points.</p>
+                    <button class="btn btn-primary btn-sm rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#uploadResumeModal">
+                        Upload First Resume
+                    </button>
+                </div>
+
+                <div class="row g-3" th:if="${!#lists.isEmpty(resumes)}">
+                    <div class="col-md-6 col-lg-4" th:each="r : ${resumes}">
+                        <div class="card border rounded-4 p-3 h-100 bg-light-subtle">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-file-pdf text-danger fs-3"></i>
+                                    <div>
+                                        <h6 class="fw-bold text-dark mb-0 text-truncate" style="max-width: 170px;" th:text="${r.description}">Resume</h6>
+                                        <span class="badge bg-light text-muted border small" th:text="${r.versionTag}">v1.0</span>
+                                    </div>
+                                </div>
+                                <span th:if="${r.primaryResume}" class="badge bg-success rounded-pill">Primary</span>
+                            </div>
+                            
+                            <div class="small text-muted text-truncate mb-3" th:text="${r.originalFileName}">my_resume.pdf</div>
+                            <div class="small text-muted mb-3">
+                                <i class="bi bi-clock me-1"></i> <span th:text="${#temporals.format(r.uploadedAt, 'MMM dd, yyyy')}">Date</span>
+                            </div>
+
+                            <div class="d-flex gap-2 mt-auto pt-2 border-top">
+                                <a th:href="@{'/student/resumes/download/' + ${r.id}}" class="btn btn-sm btn-outline-primary rounded-pill flex-fill">
+                                    <i class="bi bi-download"></i> Download
+                                </a>
+                                <form th:if="${!r.primaryResume}" th:action="@{'/student/resumes/make-primary/' + ${r.id}}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-success rounded-pill" title="Set as primary">
+                                        <i class="bi bi-star"></i>
+                                    </button>
+                                </form>
+                                <form method="post" th:action="@{'/student/resumes/delete/' + ${r.id}}" class="d-inline"><button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Delete this resume file?');">
+                                    <i class="bi bi-trash"></i>
+                                </button></form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Upload Resume Modal -->
+<div class="modal fade" id="uploadResumeModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Upload PDF Resume</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form th:action="@{/student/resumes/upload}" method="post" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Select PDF File * (Max 10MB)</label>
+                        <input type="file" name="file" class="form-control" accept=".pdf,application/pdf" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Resume Title / Description *</label>
+                        <input type="text" name="description" class="form-control" placeholder="e.g. Full-Stack Developer Resume" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Version Tag</label>
+                        <input type="text" name="versionTag" class="form-control" placeholder="e.g. v1.2" value="v1.0">
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="isPrimary" id="primaryCheck" value="true">
+                        <label class="form-check-label small" for="primaryCheck">
+                            Set as Primary Resume for campus placement drives
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">Upload Resume</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="fragments/header :: footer"></footer>
+<div th:replace="fragments/header :: scripts"></div>
+</body>
+</html>

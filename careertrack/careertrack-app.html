@@ -1,0 +1,1661 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerTrack â€“ Smart Campus Placement & Career Tracker</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <style>
+        :root {
+            --ct-primary: #2563eb;
+            --ct-primary-hover: #1d4ed8;
+            --ct-navy: #0f172a;
+            --ct-bg: #f8fafc;
+            --ct-card-border: #e2e8f0;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--ct-bg);
+            color: #1e293b;
+        }
+        .brand-badge {
+            background-color: #2563eb;
+            color: #ffffff;
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+        }
+        .avatar-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #2563eb;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+        .sidebar {
+            background-color: #ffffff;
+            min-height: calc(100vh - 58px);
+            border-right: 1px solid var(--ct-card-border);
+        }
+        .sidebar-link {
+            color: #475569;
+            font-weight: 500;
+            font-size: 0.88rem;
+            padding: 0.65rem 1rem;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.15s ease-in-out;
+        }
+        .sidebar-link:hover {
+            color: var(--ct-primary);
+            background-color: #eff6ff;
+        }
+        .sidebar-link.active {
+            color: var(--ct-primary);
+            background-color: #dbeafe;
+            font-weight: 700;
+        }
+        .hover-lift {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.08) !important;
+        }
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .step-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: #2563eb;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            margin: 0 auto;
+        }
+        .cursor-pointer {
+            cursor: pointer;
+        }
+        .quiz-option:hover {
+            background-color: #eff6ff;
+            border-color: #93c5fd !important;
+        }
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOPBAR NAVIGATION -->
+<nav class="navbar navbar-expand-lg navbar-white bg-white border-bottom sticky-top py-2 px-3">
+    <div class="container-fluid px-0">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-primary cursor-pointer" onclick="navigate('landing')">
+            <span class="brand-badge"><i class="bi bi-mortarboard-fill"></i></span>
+            <span class="fs-4">Career<span class="text-dark">Track</span></span>
+        </a>
+
+        <div class="ms-auto d-flex align-items-center gap-3">
+            <!-- App Mode Badge / Switcher -->
+            <div class="d-none d-md-flex align-items-center gap-2">
+                <span class="badge bg-light text-muted border" id="roleBadge">Role: Student</span>
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="toggleRole()">
+                    <i class="bi bi-arrow-repeat me-1"></i> Switch to <span id="switchRoleText">Admin</span>
+                </button>
+            </div>
+
+            <!-- Notifications Bell -->
+            <div class="dropdown">
+                <a class="nav-link position-relative text-secondary p-2 cursor-pointer" onclick="navigate('notifications')">
+                    <i class="bi bi-bell fs-5"></i>
+                    <span class="position-absolute top-1 start-100 translate-middle badge rounded-pill bg-danger" id="notifBadge">3</span>
+                </a>
+            </div>
+
+            <!-- Current Profile Indicator -->
+            <div class="d-flex align-items-center gap-2 cursor-pointer" onclick="navigate('profile')">
+                <div class="avatar-circle" id="userAvatar">A</div>
+                <div class="d-none d-md-block text-start">
+                    <div class="fw-bold small" id="userName">Alex Morgan</div>
+                    <div class="text-muted" style="font-size: 0.72rem;" id="userSubtext">CSE &bull; 8.85 CGPA</div>
+                </div>
+            </div>
+
+            <!-- Direct View Switcher -->
+            <button class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm" onclick="navigate('dashboard')">
+                <i class="bi bi-grid-1x2-fill me-1"></i> Dashboard
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN APP CONTAINER -->
+<div class="container-fluid">
+    <div class="row">
+        <!-- SIDEBAR -->
+        <div class="col-lg-2 d-none d-lg-block p-0 sidebar" id="appSidebar">
+            <!-- Student Sidebar Menu -->
+            <div id="studentNav" class="py-3">
+                <div class="px-3 pb-2 text-uppercase text-muted fw-bold" style="font-size: 0.72rem; letter-spacing: 0.05rem;">
+                    Student Workspace
+                </div>
+                <ul class="nav flex-column gap-1 px-2">
+                    <li><a class="sidebar-link active" onclick="navigate('dashboard')"><i class="bi bi-grid-1x2-fill text-primary"></i> <span>Dashboard</span></a></li>
+                    <li><a class="sidebar-link" onclick="navigate('applications')"><i class="bi bi-briefcase-fill text-primary"></i> <span>Application Tracker</span></a></li>
+                    <li><a class="sidebar-link" onclick="navigate('interviews')"><i class="bi bi-calendar-event-fill text-primary"></i> <span>Interviews</span></a></li>
+                    <li><a class="sidebar-link" onclick="navigate('resumes')"><i class="bi bi-file-earmark-person-fill text-primary"></i> <span>Resume Manager</span></a></li>
+                    <li><a class="sidebar-link" onclick="navigate('skills')"><i class="bi bi-award-fill text-primary"></i> <span>Skills &amp; Certs</span></a></li>
+                    <li><a class="sidebar-link" onclick="navigate('preparation')"><i class="bi bi-journal-code text-primary"></i> <span>Aptitude &amp; Prep</span></a></li>
+                    <li><a class="sidebar-link" onclick="navigate('readiness')"><i class="bi bi-speedometer2 text-primary"></i> <span>Readiness Score</span></a></li>
+                    <li><a class="sidebar-link" onclick="navigate('drives')"><i class="bi bi-buildings-fill text-primary"></i> <span>Campus Drives</span></a></li>
+                    <li><a class="sidebar-link" onclick="navigate('notifications')"><i class="bi bi-bell-fill text-primary"></i> <span>Notifications</span></a></li>
+                </ul>
+                <div class="px-3 pt-4 pb-2 text-uppercase text-muted fw-bold" style="font-size: 0.72rem; letter-spacing: 0.05rem;">
+                    Account
+                </div>
+                <ul class="nav flex-column gap-1 px-2">
+                    <li><a class="sidebar-link" onclick="navigate('profile')"><i class="bi bi-person-circle"></i> <span>My Profile</span></a></li>
+                    <li><a class="sidebar-link" onclick="navigate('landing')"><i class="bi bi-house"></i> <span>Public Landing Page</span></a></li>
+                </ul>
+            </div>
+
+            <!-- Admin Sidebar Menu -->
+            <div id="adminNav" class="py-3 d-none">
+                <div class="px-3 pb-2 text-uppercase text-muted fw-bold" style="font-size: 0.72rem; letter-spacing: 0.05rem;">
+                    Placement Administration
+                </div>
+                <ul class="nav flex-column gap-1 px-2">
+                    <li><a class="sidebar-link" onclick="navigate('adminDashboard')"><i class="bi bi-speedometer2 text-danger"></i> <span>Admin Overview</span></a></li>
+                    <li><a class="sidebar-link" onclick="navigate('adminStudents')"><i class="bi bi-people-fill text-danger"></i> <span>Student Directory</span></a></li>
+                    <li><a class="sidebar-link" onclick="navigate('adminDrives')"><i class="bi bi-buildings-fill text-danger"></i> <span>Manage Drives</span></a></li>
+                    <li><a class="sidebar-link" onclick="navigate('adminAnnouncements')"><i class="bi bi-megaphone-fill text-danger"></i> <span>Announcements</span></a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- MAIN VIEW CONTENT -->
+        <main class="col-lg-10 ms-sm-auto px-md-4 py-4" id="viewContainer">
+            <!-- Dynamic Views Loaded by JavaScript -->
+        </main>
+    </div>
+</div>
+
+<!-- Add Application Modal -->
+<div class="modal fade" id="addAppModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Track New Job Application</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Company Name *</label>
+                        <input type="text" id="appCompany" class="form-control" placeholder="e.g. Google India" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Job Title *</label>
+                        <input type="text" id="appTitle" class="form-control" placeholder="e.g. Software Engineer" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Location</label>
+                        <input type="text" id="appLoc" class="form-control" placeholder="e.g. Bengaluru">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Salary / Package</label>
+                        <input type="text" id="appSalary" class="form-control" placeholder="e.g. 24 LPA">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Status</label>
+                        <select id="appStatus" class="form-select">
+                            <option value="Interested">Interested</option>
+                            <option value="Applied" selected>Applied</option>
+                            <option value="Online Assessment">Online Assessment</option>
+                            <option value="Interview">Interview</option>
+                            <option value="Offer Received">Offer Received</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Personal Notes & Strategy</label>
+                        <textarea id="appNotes" rows="2" class="form-control" placeholder="Preparation plan, referral source, etc."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top-0">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" onclick="saveNewApplication()">Save Application</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Schedule Interview Modal -->
+<div class="modal fade" id="scheduleModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Schedule an Interview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Company Name *</label>
+                        <input type="text" id="intCompany" class="form-control" placeholder="e.g. Microsoft" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Job Position *</label>
+                        <input type="text" id="intPosition" class="form-control" placeholder="e.g. SDE-1" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Interview Round</label>
+                        <select id="intRound" class="form-select">
+                            <option value="Technical Round 1">Technical Round 1</option>
+                            <option value="Technical Round 2">Technical Round 2</option>
+                            <option value="System Design Round">System Design Round</option>
+                            <option value="HR / Behavioral Round">HR / Behavioral Round</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Interview Date *</label>
+                        <input type="date" id="intDate" class="form-control" value="2026-11-15" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Interview Time</label>
+                        <input type="text" id="intTime" class="form-control" placeholder="e.g. 02:30 PM">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Meeting URL</label>
+                        <input type="url" id="intLink" class="form-control" placeholder="https://meet.google.com/xyz">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top-0">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" onclick="saveNewInterview()">Save Interview</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- APPLICATION STATE & CONTROLLER -->
+<script>
+    // --- LIVE DATA STATE ---
+    let currentRole = 'STUDENT'; // 'STUDENT' or 'ADMIN'
+    let currentView = 'dashboard';
+
+    let studentProfile = {
+        name: "Alex Morgan",
+        email: "student@careertrack.com",
+        rollNumber: "21CS084",
+        phone: "+91 9000000000",
+        department: "Computer Science & Engineering",
+        batchYear: 2025,
+        cgpa: 8.85,
+        bio: "Passionate Full-Stack Developer and algorithmic problem solver aspiring to build scalable software applications. Active Open-Source contributor.",
+        linkedin: "https://linkedin.com/in/alex-morgan-demo",
+        github: "https://github.com/alex-morgan-demo"
+    };
+
+    let applications = [
+        { id: 1, company: "Google India", title: "Software Engineer", location: "Bengaluru", salary: "32 LPA", type: "Full-time", status: "Interview", date: "2026-10-25", notes: "Cleared online challenge with 100% tests. Technical Round 1 scheduled." },
+        { id: 2, company: "Microsoft", title: "Software Development Engineer (SDE-1)", location: "Hyderabad", salary: "28 LPA", type: "Full-time", status: "Online Assessment", date: "2026-10-30", notes: "OA scheduled on Codility covering DP and Graphs." },
+        { id: 3, company: "Amazon AWS", title: "SDE Intern", location: "Bengaluru", salary: "â‚¹80,000/mo", type: "Internship", status: "Offer Received", date: "2026-09-20", notes: "Offer letter received! Deadline to accept: end of month." },
+        { id: 4, company: "Atlassian", title: "Associate Software Engineer", location: "Bengaluru", salary: "26 LPA", type: "Full-time", status: "Applied", date: "2026-11-02", notes: "Resume submitted for campus review." },
+        { id: 5, company: "Cisco Systems", title: "Software Consulting Engineer", location: "Bengaluru", salary: "18.5 LPA", type: "Full-time", status: "Interested", date: "2026-11-06", notes: "Preparing for on-campus visit." }
+    ];
+
+    let interviews = [
+        { id: 1, company: "Google India", position: "Software Engineer", round: "Technical Round 1", date: "2026-11-12", time: "02:30 PM", mode: "Online - Google Meet", link: "https://meet.google.com/abc-demo", status: "Scheduled", notes: "Focus on Binary Trees, DP & Graphs." },
+        { id: 2, company: "Amazon AWS", position: "SDE Intern", round: "Managerial Round", date: "2026-10-15", time: "11:00 AM", mode: "Online - Amazon Chime", link: "", status: "Passed", notes: "Behavioral STAR method and project deep dive." }
+    ];
+
+    let resumes = [
+        { id: 1, name: "Sample_FullStack_Engineer_Resume.pdf", desc: "Full Stack & Distributed Systems Resume", version: "v2.1", date: "2026-11-01", isPrimary: true },
+        { id: 2, name: "Sample_Data_Analyst_Resume.pdf", desc: "Data Analytics & ML Resume", version: "v1.0", date: "2026-10-15", isPrimary: false }
+    ];
+
+    let skills = [
+        { id: 1, name: "Java", category: "Programming Languages", proficiency: "Expert", percent: 100 },
+        { id: 2, name: "Spring Boot", category: "Web Technologies", proficiency: "Advanced", percent: 75 },
+        { id: 3, name: "MySQL & Hibernate", category: "Databases & Cloud", proficiency: "Advanced", percent: 75 },
+        { id: 4, name: "Data Structures & Algorithms", category: "Core Computer Science", proficiency: "Advanced", percent: 75 },
+        { id: 5, name: "HTML5 / CSS3 / JavaScript", category: "Web Technologies", proficiency: "Intermediate", percent: 50 },
+        { id: 6, name: "Docker & Git", category: "Databases & Cloud", proficiency: "Intermediate", percent: 50 }
+    ];
+
+    let certifications = [
+        { id: 1, title: "Oracle Certified Professional: Java SE 11 Developer", org: "Oracle", date: "2026-07-15", idNum: "OCP-JAVA-88421" },
+        { id: 2, title: "AWS Certified Cloud Practitioner", org: "Amazon Web Services", date: "2026-09-10", idNum: "AWS-CCP-99120" }
+    ];
+
+    let campusDrives = [
+        { id: 1, company: "Cisco Systems", role: "Software Consulting Engineer", loc: "Bengaluru", pkg: "18.5 LPA", minCgpa: 7.5, branches: "CSE, IT, ECE", deadline: "2026-11-20", date: "2026-11-27", desc: "Campus recruitment for Network & Software engineering roles." },
+        { id: 2, company: "Oracle Cloud Infrastructure", role: "Cloud Applications Developer", loc: "Hyderabad", pkg: "19.2 LPA", minCgpa: 8.0, branches: "CSE, IT", deadline: "2026-11-16", date: "2026-11-24", desc: "Hiring cloud backend engineers proficient in Java and Relational Databases." },
+        { id: 3, company: "Deloitte USI", role: "Associate Analyst - Technology", loc: "Pan India", pkg: "9.0 LPA", minCgpa: 6.5, branches: "All Branches", deadline: "2026-11-30", date: "2026-12-05", desc: "Annual drive for technology consulting and cloud enablement divisions." }
+    ];
+
+    let announcements = [
+        { id: 1, title: "Placement Season 2025-26 Guidelines", priority: "HIGH", author: "Head, Placement Cell", date: "Nov 07, 2026", content: "All final year students must verify their primary resume before Nov 15. Tier-1 recruiter phase starts next week." },
+        { id: 2, title: "Mock Technical Interview Boot Camp", priority: "MEDIUM", author: "Placement Coordinator", date: "Nov 05, 2026", content: "CareerTrack Mock Aptitude tests are live! Maintain a readiness score above 75 to be shortlisted for priority rounds." }
+    ];
+
+    let notifications = [
+        { id: 1, title: "Google Technical Round 1 in 2 Days", msg: "Your interview is scheduled for Nov 12 at 02:30 PM.", type: "INTERVIEW", isRead: false },
+        { id: 2, title: "New Campus Placement Drive: Cisco", msg: "Cisco has posted a drive for 18.5 LPA. Check eligibility and apply.", type: "DRIVE", isRead: false },
+        { id: 3, title: "Offer Confirmed: Amazon AWS", msg: "Congratulations! You recorded an Offer Received for Amazon AWS.", type: "APPLICATION", isRead: false }
+    ];
+
+    // Curated Aptitude Question Bank
+    let quizQuestions = [
+        { id: 1, cat: "QUANTITATIVE", text: "A can complete a piece of work in 12 days and B in 16 days. They work together for 4 days and then A leaves. How many more days will B take to finish the remaining work?", a: "6 days", b: "6â…” days", c: "7 days", d: "8 days", ans: "B", exp: "A's 1 day = 1/12, B's 1 day = 1/16. Together in 4 days = 4*(7/48) = 7/12. Remaining = 5/12. Time for B = (5/12) / (1/16) = 20/3 = 6â…” days." },
+        { id: 2, cat: "QUANTITATIVE", text: "A train running at 54 km/hr crosses a platform 180 meters long in 20 seconds. What is the length of the train?", a: "100 meters", b: "120 meters", c: "140 meters", d: "150 meters", ans: "B", exp: "Speed = 54*(5/18) = 15 m/s. Distance in 20s = 15*20 = 300m. Train length = 300 - 180 = 120m." },
+        { id: 3, cat: "QUANTITATIVE", text: "Two dice are rolled simultaneously. What is the probability of getting a sum that is a prime number?", a: "5/12", b: "7/18", c: "1/2", d: "13/36", ans: "A", exp: "Total outcomes = 36. Prime sums: 2, 3, 5, 7, 11 (favorable = 15). Probability = 15/36 = 5/12." },
+        { id: 4, cat: "LOGICAL", text: "Find the missing number in the series: 4, 9, 25, 49, 121, ?", a: "144", b: "169", c: "196", d: "225", ans: "B", exp: "Consecutive prime squares: 2^2=4, 3^2=9, 5^2=25, 7^2=49, 11^2=121. Next prime is 13, and 13^2 = 169." },
+        { id: 5, cat: "LOGICAL", text: "Pointing to a photograph, Rohit said, 'She is the daughter of my grandfather's only son.' How is the girl related to Rohit?", a: "Mother", b: "Sister", c: "Cousin", d: "Aunt", ans: "B", exp: "Rohit's grandfather's only son is Rohit's father. Father's daughter is Rohit's sister." },
+        { id: 6, cat: "TECHNICAL_DSA", text: "What is the worst-case time complexity of searching for an element in a Balanced Binary Search Tree (AVL / Red-Black)?", a: "O(1)", b: "O(log n)", c: "O(n)", d: "O(n log n)", ans: "B", exp: "Self-balancing binary trees maintain height at O(log n), making search, insertion, and deletion strictly O(log n) worst case." },
+        { id: 7, cat: "TECHNICAL_DSA", text: "Which data structure is primarily used to implement Breadth First Search (BFS) in a Graph?", a: "Stack", b: "Queue", c: "Priority Queue", d: "Tree", ans: "B", exp: "BFS explores vertices layer by layer in FIFO order using a Queue." }
+    ];
+
+    let quizResults = [
+        { cat: "QUANTITATIVE", score: 85, correct: 5, total: 6, date: "Nov 06" }
+    ];
+
+    // Compute Algorithmic Readiness Score (0-100)
+    function calculateReadiness() {
+        let profilePts = 18; // Profile complete
+        let resumePts = resumes.some(r => r.isPrimary) ? 15 : 0;
+        let skillPts = Math.min(skills.length * 4, 20);
+        let aptPts = quizResults.length > 0 ? 22 : 10;
+        let pipePts = 0;
+        if (applications.length >= 1) pipePts += 5;
+        if (applications.length >= 3) pipePts += 5;
+        if (interviews.length >= 1) pipePts += 10;
+
+        let total = profilePts + resumePts + skillPts + aptPts + pipePts;
+        return {
+            total: Math.min(total, 100),
+            profile: profilePts,
+            resume: resumePts,
+            skills: skillPts,
+            aptitude: aptPts,
+            pipeline: pipePts
+        };
+    }
+
+    // Role switcher
+    function toggleRole() {
+        if (currentRole === 'STUDENT') {
+            currentRole = 'ADMIN';
+            document.getElementById('roleBadge').innerText = 'Role: Placement Admin';
+            document.getElementById('switchRoleText').innerText = 'Student';
+            document.getElementById('userName').innerText = 'Placement Officer';
+            document.getElementById('userSubtext').innerText = 'Administrator';
+            document.getElementById('userAvatar').innerText = 'A';
+            document.getElementById('userAvatar').className = 'avatar-circle bg-dark';
+            document.getElementById('studentNav').classList.add('d-none');
+            document.getElementById('adminNav').classList.remove('d-none');
+            navigate('adminDashboard');
+        } else {
+            currentRole = 'STUDENT';
+            document.getElementById('roleBadge').innerText = 'Role: Student';
+            document.getElementById('switchRoleText').innerText = 'Admin';
+            document.getElementById('userName').innerText = studentProfile.name;
+            document.getElementById('userSubtext').innerText = studentProfile.department + ' &bull; ' + studentProfile.cgpa + ' CGPA';
+            document.getElementById('userAvatar').innerText = 'A';
+            document.getElementById('userAvatar').className = 'avatar-circle bg-primary';
+            document.getElementById('studentNav').classList.remove('d-none');
+            document.getElementById('adminNav').classList.add('d-none');
+            navigate('dashboard');
+        }
+    }
+
+    // Navigation router
+    function navigate(viewName) {
+        currentView = viewName;
+        // Update active sidebar styling
+        document.querySelectorAll('.sidebar-link').forEach(el => el.classList.remove('active'));
+
+        const container = document.getElementById('viewContainer');
+        const sidebar = document.getElementById('appSidebar');
+
+        if (viewName === 'landing') {
+            sidebar.classList.add('d-none');
+            container.className = 'col-12 px-0 py-0';
+            renderLanding();
+            return;
+        } else {
+            sidebar.classList.remove('d-none');
+            container.className = 'col-lg-10 ms-sm-auto px-md-4 py-4';
+        }
+
+        switch(viewName) {
+            case 'dashboard': renderStudentDashboard(); break;
+            case 'applications': renderApplications(); break;
+            case 'interviews': renderInterviews(); break;
+            case 'resumes': renderResumes(); break;
+            case 'skills': renderSkills(); break;
+            case 'preparation': renderPreparation(); break;
+            case 'readiness': renderReadiness(); break;
+            case 'drives': renderCampusDrives(); break;
+            case 'notifications': renderNotifications(); break;
+            case 'profile': renderProfile(); break;
+            case 'adminDashboard': renderAdminDashboard(); break;
+            case 'adminStudents': renderAdminStudents(); break;
+            case 'adminDrives': renderAdminDrives(); break;
+            case 'adminAnnouncements': renderAdminAnnouncements(); break;
+            default: renderStudentDashboard();
+        }
+    }
+
+    // --- VIEW RENDERERS ---
+
+    // 1. Landing Page
+    function renderLanding() {
+        document.getElementById('viewContainer').innerHTML = `
+            <div class="bg-white py-5 border-bottom">
+                <div class="container py-lg-4 text-center">
+                    <div class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-3 fw-bold">
+                        <i class="bi bi-stars me-1"></i> Smart Campus Placement Platform
+                    </div>
+                    <h1 class="display-4 fw-extrabold text-dark mb-3">
+                        Your Career. <span class="text-primary">Your Progress.</span> Your Future.
+                    </h1>
+                    <p class="lead text-muted max-w-xl mx-auto mb-4" style="max-width: 680px;">
+                        CareerTrack equips university students with application pipelines, interview managers, resume vaults, aptitude simulators, and dynamic Placement Readiness Scores.
+                    </p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <button class="btn btn-primary btn-lg rounded-pill px-5 fw-bold shadow-sm" onclick="navigate('dashboard')">
+                            Enter Student Portal &rarr;
+                        </button>
+                        <button class="btn btn-light btn-lg rounded-pill px-4 border" onclick="toggleRole()">
+                            Admin Portal
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container py-5">
+                <div class="row g-4 text-center mb-5">
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-white rounded-4 border shadow-sm">
+                            <div class="display-6 fw-bold text-primary">94%</div>
+                            <div class="text-muted small">Placement Rate</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-white rounded-4 border shadow-sm">
+                            <div class="display-6 fw-bold text-success">250+</div>
+                            <div class="text-muted small">Recruiters</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-white rounded-4 border shadow-sm">
+                            <div class="display-6 fw-bold text-dark">15,000+</div>
+                            <div class="text-muted small">Mock Tests</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-white rounded-4 border shadow-sm">
+                            <div class="display-6 fw-bold text-indigo">18.5 LPA</div>
+                            <div class="text-muted small">Avg Package</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // 2. Student Dashboard
+    function renderStudentDashboard() {
+        let r = calculateReadiness();
+        let totalApps = applications.length;
+        let scheduledInts = interviews.filter(i => i.status === 'Scheduled').length;
+        let offers = applications.filter(a => a.status === 'Offer Received').length;
+
+        document.getElementById('viewContainer').innerHTML = `
+            <div class="card border-0 shadow-sm rounded-4 bg-primary text-white p-4 mb-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="badge bg-white text-primary mb-2 px-3 py-1 rounded-pill fw-bold">Campus Placement Season 2025-26</div>
+                        <h2 class="fw-extrabold mb-1">Welcome back, ${studentProfile.name}! ðŸ‘‹</h2>
+                        <p class="text-white-50 mb-0">
+                            ${studentProfile.department} &bull; Roll: ${studentProfile.rollNumber} &bull; CGPA: ${studentProfile.cgpa}
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                        <button class="btn btn-light rounded-pill px-3 fw-bold me-2" data-bs-toggle="modal" data-bs-target="#addAppModal">
+                            <i class="bi bi-plus-circle me-1"></i> Add App
+                        </button>
+                        <button class="btn btn-outline-light rounded-pill px-3 fw-bold" onclick="navigate('preparation')">
+                            <i class="bi bi-play-circle me-1"></i> Mock Test
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPIs -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-2 col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                        <div class="text-muted small fw-semibold">Applications</div>
+                        <div class="fs-3 fw-bold text-dark mt-1">${totalApps}</div>
+                        <div class="small text-primary mt-auto cursor-pointer" onclick="navigate('applications')">Active pipeline &rarr;</div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-2 col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                        <div class="text-muted small fw-semibold">Interviews</div>
+                        <div class="fs-3 fw-bold text-primary mt-1">${scheduledInts}</div>
+                        <div class="small text-muted mt-auto">Scheduled rounds</div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-2 col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                        <div class="text-muted small fw-semibold">Offers Received</div>
+                        <div class="fs-3 fw-bold text-success mt-1">${offers}</div>
+                        <div class="small text-success mt-auto"><i class="bi bi-trophy me-1"></i> Secured</div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3 col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small fw-semibold">Profile Completion</span>
+                            <span class="badge bg-light text-dark fw-bold">92%</span>
+                        </div>
+                        <div class="progress my-2" style="height: 6px;">
+                            <div class="progress-bar bg-info" style="width: 92%"></div>
+                        </div>
+                        <div class="small text-info cursor-pointer" onclick="navigate('profile')">Edit details &rarr;</div>
+                    </div>
+                </div>
+                <div class="col-12 col-xl-3 col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 border-start border-primary border-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small fw-semibold">Readiness Score</span>
+                            <span class="badge bg-primary text-white fw-bold">${r.total}/100</span>
+                        </div>
+                        <div class="progress my-2" style="height: 6px;">
+                            <div class="progress-bar bg-primary" style="width: ${r.total}%"></div>
+                        </div>
+                        <div class="small text-primary cursor-pointer" onclick="navigate('readiness')">Full breakdown &rarr;</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-5">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white p-4 h-100">
+                        <h6 class="fw-bold mb-3">Application Pipeline Status</h6>
+                        <div style="height: 220px; position: relative;">
+                            <canvas id="dashStatusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white p-4 h-100">
+                        <h6 class="fw-bold mb-3">Weekly Preparation Hours & Practice</h6>
+                        <div style="height: 220px; position: relative;">
+                            <canvas id="dashPrepChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming Interviews List -->
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0"><i class="bi bi-calendar2-event text-primary me-2"></i> Upcoming Rounds</h6>
+                            <span class="small text-primary cursor-pointer" onclick="navigate('interviews')">View all &rarr;</span>
+                        </div>
+                        ${interviews.map(i => `
+                            <div class="border rounded-3 p-3 mb-2 bg-light">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="fw-bold text-dark mb-0">${i.company}</h6>
+                                        <span class="small text-muted">${i.position} &bull; ${i.round}</span>
+                                    </div>
+                                    <span class="badge bg-primary-subtle text-primary">${i.status}</span>
+                                </div>
+                                <div class="small text-muted mt-2">
+                                    <i class="bi bi-calendar3 me-1"></i> ${i.date} ${i.time ? 'at ' + i.time : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0"><i class="bi bi-briefcase text-primary me-2"></i> Recent Applications</h6>
+                            <span class="small text-primary cursor-pointer" onclick="navigate('applications')">Full tracker &rarr;</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 small">
+                                <thead class="table-light">
+                                    <tr><th>Company</th><th>Role</th><th>Package</th><th>Status</th></tr>
+                                </thead>
+                                <tbody>
+                                    ${applications.slice(0, 4).map(a => `
+                                        <tr>
+                                            <td class="fw-bold">${a.company}</td>
+                                            <td>${a.title}</td>
+                                            <td class="text-muted">${a.salary}</td>
+                                            <td><span class="badge ${a.status === 'Offer Received' ? 'bg-success' : (a.status === 'Interview' ? 'bg-primary' : (a.status === 'Online Assessment' ? 'bg-warning text-dark' : 'bg-secondary'))}">${a.status}</span></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Render Charts
+        setTimeout(() => {
+            let counts = { 'Interested': 0, 'Applied': 0, 'Online Assessment': 0, 'Interview': 0, 'Offer Received': 0, 'Rejected': 0 };
+            applications.forEach(a => counts[a.status] = (counts[a.status] || 0) + 1);
+
+            new Chart(document.getElementById('dashStatusChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(counts),
+                    datasets: [{
+                        data: Object.values(counts),
+                        backgroundColor: ['#94a3b8', '#3b82f6', '#f59e0b', '#8b5cf6', '#10b981', '#ef4444']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '70%' }
+            });
+
+            new Chart(document.getElementById('dashPrepChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Study Minutes',
+                        data: [60, 90, 45, 120, 90, 150, 110],
+                        backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                        borderRadius: 6
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }, 100);
+    }
+
+    // 3. Applications Tracker
+    function renderApplications() {
+        document.getElementById('viewContainer').innerHTML = `
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Job Application Tracker</h4>
+                    <p class="text-muted small mb-0">Track each recruitment opportunity from Applied to Offer Received.</p>
+                </div>
+                <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#addAppModal">
+                    <i class="bi bi-plus-lg me-1"></i> Add Application
+                </button>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small text-uppercase text-muted">
+                            <tr>
+                                <th class="ps-4">Company & Role</th>
+                                <th>Location & Type</th>
+                                <th>Package</th>
+                                <th>Date Applied</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${applications.map(a => `
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-dark">${a.company}</div>
+                                        <div class="text-muted small">${a.title}</div>
+                                    </td>
+                                    <td>
+                                        <div class="small">${a.location}</div>
+                                        <span class="badge bg-light text-muted border small">${a.type}</span>
+                                    </td>
+                                    <td class="fw-semibold text-dark">${a.salary}</td>
+                                    <td class="text-muted small">${a.date}</td>
+                                    <td>
+                                        <select class="form-select form-select-sm rounded-pill" onchange="changeAppStatus(${a.id}, this.value)">
+                                            ${['Interested', 'Applied', 'Online Assessment', 'Interview', 'Offer Received', 'Rejected'].map(s => `
+                                                <option value="${s}" ${a.status === s ? 'selected' : ''}>${s}</option>
+                                            `).join('')}
+                                        </select>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="deleteApplication(${a.id})">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    function saveNewApplication() {
+        let comp = document.getElementById('appCompany').value;
+        let title = document.getElementById('appTitle').value;
+        if (!comp || !title) { alert('Please enter company and job title.'); return; }
+
+        applications.unshift({
+            id: Date.now(),
+            company: comp,
+            title: title,
+            location: document.getElementById('appLoc').value || 'Bengaluru',
+            salary: document.getElementById('appSalary').value || '12 LPA',
+            type: 'Full-time',
+            status: document.getElementById('appStatus').value,
+            date: new Date().toISOString().split('T')[0],
+            notes: document.getElementById('appNotes').value
+        });
+
+        bootstrap.Modal.getInstance(document.getElementById('addAppModal')).hide();
+        navigate('applications');
+    }
+
+    function changeAppStatus(id, newStatus) {
+        let app = applications.find(a => a.id === id);
+        if (app) {
+            app.status = newStatus;
+            if (newStatus === 'Offer Received') {
+                notifications.unshift({
+                    id: Date.now(),
+                    title: `Offer Received: ${app.company}`,
+                    msg: `Congratulations on receiving an offer for ${app.title}!`,
+                    type: 'APPLICATION',
+                    isRead: false
+                });
+                document.getElementById('notifBadge').innerText = notifications.filter(n => !n.isRead).length;
+                alert(`ðŸŽ‰ Congratulations! Offer Received from ${app.company} recorded!`);
+            }
+        }
+    }
+
+    function deleteApplication(id) {
+        if (confirm('Delete this application?')) {
+            applications = applications.filter(a => a.id !== id);
+            navigate('applications');
+        }
+    }
+
+    // 4. Interviews
+    function renderInterviews() {
+        document.getElementById('viewContainer').innerHTML = `
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Interview Management</h4>
+                    <p class="text-muted small mb-0">Prepare for upcoming technical, managerial, and HR interview rounds.</p>
+                </div>
+                <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#scheduleModal">
+                    <i class="bi bi-calendar-plus me-1"></i> Schedule Interview
+                </button>
+            </div>
+
+            <div class="row g-4">
+                ${interviews.map(i => `
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 border-top border-primary border-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="fw-bold text-dark mb-0">${i.company}</h5>
+                                <span class="badge ${i.status === 'Passed' ? 'bg-success' : 'bg-primary'}">${i.status}</span>
+                            </div>
+                            <div class="text-muted small mb-2">${i.position} &bull; <strong class="text-dark">${i.round}</strong></div>
+                            <div class="small text-muted mb-3">
+                                <div><i class="bi bi-calendar3 me-1"></i> ${i.date} ${i.time ? 'at ' + i.time : ''}</div>
+                                <div><i class="bi bi-laptop me-1"></i> ${i.mode}</div>
+                            </div>
+                            ${i.notes ? `<div class="bg-light p-2 rounded small text-muted mb-3"><strong>Notes:</strong> ${i.notes}</div>` : ''}
+                            <div class="d-flex gap-2 mt-auto">
+                                ${i.link ? `<a href="${i.link}" target="_blank" class="btn btn-sm btn-primary rounded-pill px-3"><i class="bi bi-box-arrow-up-right me-1"></i> Join Meeting</a>` : ''}
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="markInterviewDone(${i.id})">Mark Passed</button>
+                                <button class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="deleteInterview(${i.id})"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    function saveNewInterview() {
+        let comp = document.getElementById('intCompany').value;
+        let pos = document.getElementById('intPosition').value;
+        if (!comp || !pos) { alert('Please enter company and position.'); return; }
+
+        interviews.unshift({
+            id: Date.now(),
+            company: comp,
+            position: pos,
+            round: document.getElementById('intRound').value,
+            date: document.getElementById('intDate').value,
+            time: document.getElementById('intTime').value || '11:00 AM',
+            mode: 'Online - Google Meet',
+            link: document.getElementById('intLink').value || 'https://meet.google.com/demo',
+            status: 'Scheduled',
+            notes: 'Revise core CS, system design, and algorithmic questions.'
+        });
+
+        bootstrap.Modal.getInstance(document.getElementById('scheduleModal')).hide();
+        navigate('interviews');
+    }
+
+    function markInterviewDone(id) {
+        let int = interviews.find(i => i.id === id);
+        if (int) { int.status = 'Passed'; navigate('interviews'); }
+    }
+
+    function deleteInterview(id) {
+        if (confirm('Delete interview?')) {
+            interviews = interviews.filter(i => i.id !== id);
+            navigate('interviews');
+        }
+    }
+
+    // 5. Resumes
+    function renderResumes() {
+        document.getElementById('viewContainer').innerHTML = `
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Resume Manager</h4>
+                    <p class="text-muted small mb-0">Upload role-specific PDF resumes and set your verified primary resume.</p>
+                </div>
+                <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" onclick="mockUploadResume()">
+                    <i class="bi bi-cloud-arrow-up me-1"></i> Upload PDF Resume
+                </button>
+            </div>
+
+            <div class="row g-4">
+                ${resumes.map(r => `
+                    <div class="col-md-6">
+                        <div class="card border rounded-4 p-4 bg-white h-100 shadow-sm ${r.isPrimary ? 'border-success border-2' : ''}">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-file-pdf text-danger fs-2"></i>
+                                    <div>
+                                        <h6 class="fw-bold text-dark mb-0">${r.desc}</h6>
+                                        <span class="badge bg-light text-muted border small">${r.version}</span>
+                                    </div>
+                                </div>
+                                ${r.isPrimary ? '<span class="badge bg-success rounded-pill px-3 py-1">PRIMARY RESUME</span>' : ''}
+                            </div>
+                            <div class="small text-muted mb-3">${r.name} &bull; Uploaded ${r.date}</div>
+                            <div class="d-flex gap-2 mt-auto pt-2 border-top">
+                                <button class="btn btn-sm btn-outline-primary rounded-pill flex-fill" onclick="alert('Downloading: ' + '${r.name}')">
+                                    <i class="bi bi-download me-1"></i> Download PDF
+                                </button>
+                                ${!r.isPrimary ? `<button class="btn btn-sm btn-outline-success rounded-pill" onclick="setPrimaryResume(${r.id})">Set Primary</button>` : ''}
+                                <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="deleteResume(${r.id})"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    function mockUploadResume() {
+        let name = prompt("Enter Resume Title/Description:", "Full-Stack SDE Resume 2026");
+        if (name) {
+            resumes.push({
+                id: Date.now(),
+                name: name.replace(/\s+/g, '_') + '.pdf',
+                desc: name,
+                version: 'v1.0',
+                date: new Date().toISOString().split('T')[0],
+                isPrimary: false
+            });
+            navigate('resumes');
+        }
+    }
+
+    function setPrimaryResume(id) {
+        resumes.forEach(r => r.isPrimary = (r.id === id));
+        navigate('resumes');
+    }
+
+    function deleteResume(id) {
+        if (confirm('Delete resume?')) {
+            resumes = resumes.filter(r => r.id !== id);
+            navigate('resumes');
+        }
+    }
+
+    // 6. Skills
+    function renderSkills() {
+        document.getElementById('viewContainer').innerHTML = `
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Skills & Certifications</h4>
+                    <p class="text-muted small mb-0">Highlight your technical stack and verified industry certifications.</p>
+                </div>
+                <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" onclick="addNewSkillPrompt()">
+                    <i class="bi bi-plus-lg me-1"></i> Add Skill
+                </button>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-code-slash text-primary me-2"></i> Technical Proficiencies</h6>
+                <div class="row g-3">
+                    ${skills.map(s => `
+                        <div class="col-md-6 col-lg-4">
+                            <div class="p-3 rounded-4 bg-light border h-100">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h6 class="fw-bold text-dark mb-0">${s.name}</h6>
+                                        <span class="small text-muted">${s.category}</span>
+                                    </div>
+                                    <span class="badge bg-primary">${s.proficiency}</span>
+                                </div>
+                                <div class="progress my-2" style="height: 6px;">
+                                    <div class="progress-bar bg-primary" style="width: ${s.percent}%"></div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="text-danger small cursor-pointer" onclick="deleteSkill(${s.id})"><i class="bi bi-trash"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-patch-check text-warning me-2"></i> Verified Certifications</h6>
+                <div class="row g-3">
+                    ${certifications.map(c => `
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-4 bg-light border">
+                                <h6 class="fw-bold text-dark mb-1">${c.title}</h6>
+                                <div class="text-muted small mb-2">Issued by: ${c.org} &bull; ID: ${c.idNum}</div>
+                                <span class="badge bg-success-subtle text-success">Verified Credential</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    function addNewSkillPrompt() {
+        let name = prompt("Enter Skill Name (e.g. React, Python, PostgreSQL, Kubernetes):");
+        if (name) {
+            skills.push({ id: Date.now(), name: name, category: "Core Technologies", proficiency: "Advanced", percent: 75 });
+            navigate('skills');
+        }
+    }
+
+    function deleteSkill(id) {
+        skills = skills.filter(s => s.id !== id);
+        navigate('skills');
+    }
+
+    // 7. Aptitude & Preparation
+    function renderPreparation() {
+        document.getElementById('viewContainer').innerHTML = `
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Aptitude & Placement Preparation</h4>
+                    <p class="text-muted small mb-0">Curated mock tests based on real tier-1 placement question papers.</p>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-5">
+                <div class="col-md-6 col-lg-3">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 hover-lift text-center">
+                        <div class="feature-icon bg-primary text-white rounded-3 mx-auto mb-3"><i class="bi bi-calculator fs-4"></i></div>
+                        <h6 class="fw-bold text-dark">Quantitative Aptitude</h6>
+                        <p class="text-muted small">Time & Work, Speed-Distance, Profit/Loss, Probability.</p>
+                        <button class="btn btn-outline-primary btn-sm rounded-pill w-100 mt-auto fw-bold" onclick="startQuiz('QUANTITATIVE')">Take Test &rarr;</button>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 hover-lift text-center">
+                        <div class="feature-icon bg-success text-white rounded-3 mx-auto mb-3"><i class="bi bi-puzzle fs-4"></i></div>
+                        <h6 class="fw-bold text-dark">Logical Reasoning</h6>
+                        <p class="text-muted small">Number series, Syllogisms, Blood relations, Directions.</p>
+                        <button class="btn btn-outline-success btn-sm rounded-pill w-100 mt-auto fw-bold" onclick="startQuiz('LOGICAL')">Take Test &rarr;</button>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 hover-lift text-center">
+                        <div class="feature-icon bg-danger text-white rounded-3 mx-auto mb-3"><i class="bi bi-code-square fs-4"></i></div>
+                        <h6 class="fw-bold text-dark">Technical & DSA</h6>
+                        <p class="text-muted small">Trees, Graphs, Time complexity, Linked lists, SQL.</p>
+                        <button class="btn btn-outline-danger btn-sm rounded-pill w-100 mt-auto fw-bold" onclick="startQuiz('TECHNICAL_DSA')">Take Test &rarr;</button>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 hover-lift text-center">
+                        <div class="feature-icon bg-info text-white rounded-3 mx-auto mb-3"><i class="bi bi-translate fs-4"></i></div>
+                        <h6 class="fw-bold text-dark">Verbal Ability</h6>
+                        <p class="text-muted small">Grammar errors, Idioms, Sentence improvement, Vocabulary.</p>
+                        <button class="btn btn-outline-info btn-sm rounded-pill w-100 mt-auto fw-bold" onclick="startQuiz('QUANTITATIVE')">Take Test &rarr;</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz History -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i> Test Results History</h6>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr><th>Category</th><th>Score</th><th>Accuracy</th><th>Date</th></tr>
+                        </thead>
+                        <tbody>
+                            ${quizResults.map(q => `
+                                <tr>
+                                    <td class="fw-bold">${q.cat}</td>
+                                    <td>${q.correct}/${q.total}</td>
+                                    <td><span class="badge bg-success">${q.score}%</span></td>
+                                    <td class="text-muted">${q.date}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    // Interactive Quiz Runner
+    function startQuiz(cat) {
+        let questions = quizQuestions.filter(q => q.cat === cat || cat === 'ALL');
+        if (questions.length === 0) questions = quizQuestions;
+
+        document.getElementById('viewContainer').innerHTML = `
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white p-3 mb-4 d-flex flex-row justify-content-between align-items-center">
+                        <div>
+                            <h5 class="fw-bold mb-0">${cat} Placement Mock Quiz</h5>
+                            <span class="text-muted small">${questions.length} Questions &bull; Single Choice</span>
+                        </div>
+                        <span class="badge bg-danger-subtle text-danger fs-6 px-3 py-2 rounded-pill font-monospace" id="liveTimer">
+                            <i class="bi bi-stopwatch me-1"></i> 10:00
+                        </span>
+                    </div>
+
+                    <form id="quizActiveForm" onsubmit="submitQuiz(event, '${cat}')">
+                        ${questions.map((q, idx) => `
+                            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                                <div class="badge bg-primary-subtle text-primary fw-bold mb-2 align-self-start">Question ${idx + 1} of ${questions.length}</div>
+                                <h6 class="fw-bold text-dark mb-4 lh-base">${q.text}</h6>
+                                <div class="d-flex flex-column gap-2">
+                                    <label class="quiz-option p-3 rounded-3 border d-flex align-items-center gap-3 cursor-pointer">
+                                        <input class="form-check-input" type="radio" name="q_${q.id}" value="A" required>
+                                        <span><strong>A.</strong> ${q.a}</span>
+                                    </label>
+                                    <label class="quiz-option p-3 rounded-3 border d-flex align-items-center gap-3 cursor-pointer">
+                                        <input class="form-check-input" type="radio" name="q_${q.id}" value="B">
+                                        <span><strong>B.</strong> ${q.b}</span>
+                                    </label>
+                                    <label class="quiz-option p-3 rounded-3 border d-flex align-items-center gap-3 cursor-pointer">
+                                        <input class="form-check-input" type="radio" name="q_${q.id}" value="C">
+                                        <span><strong>C.</strong> ${q.c}</span>
+                                    </label>
+                                    <label class="quiz-option p-3 rounded-3 border d-flex align-items-center gap-3 cursor-pointer">
+                                        <input class="form-check-input" type="radio" name="q_${q.id}" value="D">
+                                        <span><strong>D.</strong> ${q.d}</span>
+                                    </label>
+                                </div>
+                            </div>
+                        `).join('')}
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold shadow">
+                                Submit Quiz &amp; View Solutions &rarr;
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        `;
+    }
+
+    function submitQuiz(e, cat) {
+        e.preventDefault();
+        let questions = quizQuestions.filter(q => q.cat === cat || cat === 'ALL');
+        if (questions.length === 0) questions = quizQuestions;
+
+        let correct = 0;
+        let form = document.getElementById('quizActiveForm');
+        let formData = new FormData(form);
+
+        questions.forEach(q => {
+            let userAns = formData.get('q_' + q.id);
+            if (userAns === q.ans) correct++;
+        });
+
+        let percent = Math.round((correct / questions.length) * 100);
+        quizResults.unshift({ cat: cat, score: percent, correct: correct, total: questions.length, date: "Just now" });
+
+        // Show Solution View
+        document.getElementById('viewContainer').innerHTML = `
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+                    <div class="card border-0 shadow-sm rounded-4 p-5 bg-white text-center mb-4">
+                        <div class="feature-icon bg-success text-white rounded-3 mx-auto mb-3"><i class="bi bi-trophy-fill fs-2"></i></div>
+                        <h3 class="fw-bold mb-1">Score: ${correct} / ${questions.length} (${percent}%)</h3>
+                        <p class="text-muted small mb-4">Quiz completed successfully for ${cat}</p>
+                        <div class="d-flex justify-content-center gap-3">
+                            <button class="btn btn-outline-primary rounded-pill px-4" onclick="navigate('preparation')">Back to Prep Hub</button>
+                            <button class="btn btn-primary rounded-pill px-4 fw-bold" onclick="navigate('readiness')">Check Placement Readiness &rarr;</button>
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold mb-3">Step-by-Step Solutions</h5>
+                    ${questions.map((q, idx) => `
+                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-3">
+                            <span class="badge bg-light text-dark border align-self-start mb-2">Question ${idx + 1}</span>
+                            <h6 class="fw-bold text-dark mb-2">${q.text}</h6>
+                            <div class="small mb-2">Correct Answer: <span class="badge bg-success">${q.ans}</span></div>
+                            <div class="bg-light p-3 rounded-3 border small text-muted"><strong>Explanation:</strong> ${q.exp}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    // 8. Readiness Score
+    function renderReadiness() {
+        let r = calculateReadiness();
+        document.getElementById('viewContainer').innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Placement Readiness Score</h4>
+                    <p class="text-muted small mb-0">Deterministic algorithmic model evaluating campus placement readiness.</p>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center border-end">
+                        <div class="display-3 fw-extrabold text-primary mb-1">${r.total}</div>
+                        <div class="fs-6 fw-bold text-dark">Overall Readiness Score</div>
+                        <div class="text-muted small">Out of 100 Maximum Points</div>
+                        <span class="badge bg-success rounded-pill px-3 py-1 mt-2">Placement Ready</span>
+                    </div>
+                    <div class="col-md-8 ps-md-4 mt-3 mt-md-0">
+                        <h6 class="fw-bold mb-3">Score Composition</h6>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Profile Completeness (20 pts)</span>
+                                <strong>${r.profile} / 20</strong>
+                            </div>
+                            <div class="progress" style="height: 8px;"><div class="progress-bar bg-info" style="width: ${(r.profile/20)*100}%"></div></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Primary Resume Uploaded (15 pts)</span>
+                                <strong>${r.resume} / 15</strong>
+                            </div>
+                            <div class="progress" style="height: 8px;"><div class="progress-bar bg-success" style="width: ${(r.resume/15)*100}%"></div></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Technical Skills Portfolio (20 pts)</span>
+                                <strong>${r.skills} / 20</strong>
+                            </div>
+                            <div class="progress" style="height: 8px;"><div class="progress-bar bg-primary" style="width: ${(r.skills/20)*100}%"></div></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Aptitude & Mock Practice (25 pts)</span>
+                                <strong>${r.aptitude} / 25</strong>
+                            </div>
+                            <div class="progress" style="height: 8px;"><div class="progress-bar bg-warning" style="width: ${(r.aptitude/25)*100}%"></div></div>
+                        </div>
+
+                        <div>
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Application & Interview Pipeline (20 pts)</span>
+                                <strong>${r.pipeline} / 20</strong>
+                            </div>
+                            <div class="progress" style="height: 8px;"><div class="progress-bar bg-danger" style="width: ${(r.pipeline/20)*100}%"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-lightbulb text-warning me-2"></i> Recommendations to Reach Top Percentile</h6>
+                <div class="d-flex flex-column gap-2">
+                    <div class="p-3 rounded-3 bg-light border d-flex align-items-center gap-3">
+                        <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                        <span class="small">Great work maintaining a primary verified resume and 6 key technical proficiencies.</span>
+                    </div>
+                    <div class="p-3 rounded-3 bg-light border d-flex align-items-center gap-3">
+                        <i class="bi bi-arrow-right-circle-fill text-primary fs-5"></i>
+                        <span class="small">Practice at least 2 mock aptitude quizzes per week to maximize speed & accuracy.</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // 9. Campus Drives
+    function renderCampusDrives() {
+        document.getElementById('viewContainer').innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Campus Placement Drives</h4>
+                    <p class="text-muted small mb-0">Active campus recruitment drives posted by the Training & Placement Cell.</p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                ${campusDrives.map(d => `
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 hover-lift border-top border-primary border-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="fw-bold text-dark mb-0">${d.company}</h5>
+                                <span class="badge bg-success-subtle text-success fw-bold">${d.pkg}</span>
+                            </div>
+                            <div class="fw-semibold text-primary small mb-3">${d.role}</div>
+                            <div class="small text-muted mb-3">
+                                <div><i class="bi bi-geo-alt me-1"></i> ${d.loc}</div>
+                                <div><i class="bi bi-mortarboard me-1"></i> Min CGPA: <strong>${d.minCgpa}</strong></div>
+                                <div><i class="bi bi-diagram-3 me-1"></i> ${d.branches}</div>
+                                <div><i class="bi bi-alarm me-1 text-danger"></i> Deadline: <span class="text-danger fw-semibold">${d.deadline}</span></div>
+                            </div>
+                            <p class="small text-muted mb-4">${d.desc}</p>
+                            <button class="btn btn-primary rounded-pill w-100 fw-bold small mt-auto" onclick="applyToCampusDrive('${d.company}', '${d.role}', '${d.pkg}', '${d.loc}')">
+                                <i class="bi bi-send me-1"></i> Apply &amp; Auto-Track
+                            </button>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    function applyToCampusDrive(comp, role, pkg, loc) {
+        applications.unshift({
+            id: Date.now(),
+            company: comp,
+            title: role,
+            location: loc,
+            salary: pkg,
+            type: "Full-time",
+            status: "Applied",
+            date: new Date().toISOString().split('T')[0],
+            notes: "Applied directly through CareerTrack Campus Drive."
+        });
+        alert(`Successfully applied to ${comp} - ${role}! Added to your Application Tracker.`);
+        navigate('applications');
+    }
+
+    // 10. Notifications
+    function renderNotifications() {
+        document.getElementById('viewContainer').innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Notification Center</h4>
+                    <p class="text-muted small mb-0">Alerts, interview reminders, and placement announcements.</p>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="markAllNotifsRead()">Mark All Read</button>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <div class="d-flex flex-column gap-2">
+                    ${notifications.map(n => `
+                        <div class="p-3 rounded-4 border d-flex justify-content-between align-items-center ${!n.isRead ? 'bg-primary-subtle border-primary-subtle' : 'bg-light'}">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="feature-icon bg-primary text-white rounded-3"><i class="bi bi-bell"></i></div>
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0">${n.title}</h6>
+                                    <p class="small text-muted mb-0">${n.msg}</p>
+                                </div>
+                            </div>
+                            ${!n.isRead ? `<button class="btn btn-sm btn-light rounded-pill px-2" onclick="markNotifRead(${n.id})"><i class="bi bi-check2"></i></button>` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    function markNotifRead(id) {
+        let notif = notifications.find(n => n.id === id);
+        if (notif) {
+            notif.isRead = true;
+            document.getElementById('notifBadge').innerText = notifications.filter(n => !n.isRead).length;
+            renderNotifications();
+        }
+    }
+
+    function markAllNotifsRead() {
+        notifications.forEach(n => n.isRead = true);
+        document.getElementById('notifBadge').innerText = '0';
+        renderNotifications();
+    }
+
+    // 11. Profile
+    function renderProfile() {
+        document.getElementById('viewContainer').innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold text-dark mb-0">Student Profile</h4>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white text-center">
+                        <div class="avatar-circle mx-auto mb-3" style="width: 72px; height: 72px; font-size: 1.8rem;">S</div>
+                        <h5 class="fw-bold mb-1">${studentProfile.name}</h5>
+                        <div class="text-muted small mb-3">${studentProfile.email}</div>
+                        <div class="text-start small text-muted border-top pt-3">
+                            <div class="mb-2"><strong class="text-dark">Roll Number:</strong> ${studentProfile.rollNumber}</div>
+                            <div class="mb-2"><strong class="text-dark">Department:</strong> ${studentProfile.department}</div>
+                            <div class="mb-2"><strong class="text-dark">Batch:</strong> ${studentProfile.batchYear}</div>
+                            <div class="mb-2"><strong class="text-dark">CGPA:</strong> <span class="badge bg-success">${studentProfile.cgpa}</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                        <h6 class="fw-bold mb-3">Edit Academic Details</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Full Name</label>
+                                <input type="text" id="profName" class="form-control" value="${studentProfile.name}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Roll Number</label>
+                                <input type="text" id="profRoll" class="form-control" value="${studentProfile.rollNumber}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Branch</label>
+                                <input type="text" id="profDept" class="form-control" value="${studentProfile.department}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">CGPA</label>
+                                <input type="number" step="0.01" id="profCgpa" class="form-control" value="${studentProfile.cgpa}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Bio</label>
+                                <textarea id="profBio" rows="3" class="form-control">${studentProfile.bio}</textarea>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-end">
+                            <button class="btn btn-primary rounded-pill px-4 fw-bold" onclick="saveProfile()">Save Changes</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function saveProfile() {
+        studentProfile.name = document.getElementById('profName').value;
+        studentProfile.rollNumber = document.getElementById('profRoll').value;
+        studentProfile.department = document.getElementById('profDept').value;
+        studentProfile.cgpa = parseFloat(document.getElementById('profCgpa').value);
+        studentProfile.bio = document.getElementById('profBio').value;
+
+        document.getElementById('userName').innerText = studentProfile.name;
+        document.getElementById('userSubtext').innerText = studentProfile.department + ' â€¢ ' + studentProfile.cgpa + ' CGPA';
+        alert('Profile details saved!');
+        navigate('dashboard');
+    }
+
+    // 12. Admin Views
+    function renderAdminDashboard() {
+        document.getElementById('viewContainer').innerHTML = `
+            <div class="card border-0 shadow-sm rounded-4 bg-dark text-white p-4 mb-4">
+                <div class="badge bg-primary mb-2 px-3 py-1 rounded-pill fw-bold align-self-start">Admin Portal</div>
+                <h2 class="fw-extrabold mb-1">Campus Placement Operations Hub</h2>
+                <p class="text-white-50 mb-0">Monitor college placement readiness, post campus drives, and manage student applications.</p>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                        <div class="text-muted small">Registered Students</div>
+                        <div class="display-6 fw-bold text-dark mt-1">1,240</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                        <div class="text-muted small">Active Drives</div>
+                        <div class="display-6 fw-bold text-primary mt-1">${campusDrives.length}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                        <div class="text-muted small">Total Applications</div>
+                        <div class="display-6 fw-bold text-success mt-1">3,892</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">Active Campus Drives</h6>
+                    <button class="btn btn-sm btn-primary rounded-pill px-3" onclick="navigate('adminDrives')">Add New Drive</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr><th>Company</th><th>Role</th><th>Package</th><th>Branches</th><th>Deadline</th></tr>
+                        </thead>
+                        <tbody>
+                            ${campusDrives.map(d => `
+                                <tr>
+                                    <td class="fw-bold">${d.company}</td>
+                                    <td>${d.role}</td>
+                                    <td class="text-success fw-bold">${d.pkg}</td>
+                                    <td>${d.branches}</td>
+                                    <td class="text-danger fw-semibold">${d.deadline}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderAdminStudents() {
+        document.getElementById('viewContainer').innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold text-dark mb-0">Student Directory</h4>
+            </div>
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr><th>Name</th><th>Email</th><th>Roll</th><th>Department</th><th>CGPA</th><th>Readiness</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-bold">${studentProfile.name}</td>
+                                <td>${studentProfile.email}</td>
+                                <td>${studentProfile.rollNumber}</td>
+                                <td>${studentProfile.department}</td>
+                                <td><span class="badge bg-success">${studentProfile.cgpa}</span></td>
+                                <td><span class="badge bg-primary">85/100</span></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Aman Verma</td>
+                                <td>aman@college.edu</td>
+                                <td>21CS012</td>
+                                <td>Computer Science</td>
+                                <td><span class="badge bg-success">8.40</span></td>
+                                <td><span class="badge bg-primary">82/100</span></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Priya Nair</td>
+                                <td>priya@college.edu</td>
+                                <td>21IT045</td>
+                                <td>Information Tech</td>
+                                <td><span class="badge bg-success">9.10</span></td>
+                                <td><span class="badge bg-success">92/100</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderAdminDrives() {
+        document.getElementById('viewContainer').innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold text-dark mb-0">Campus Drive Management</h4>
+                <button class="btn btn-primary rounded-pill px-4 fw-bold" onclick="addNewDrivePrompt()">Post New Drive</button>
+            </div>
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr><th>Company</th><th>Role</th><th>Package</th><th>Min CGPA</th><th>Deadline</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            ${campusDrives.map(d => `
+                                <tr>
+                                    <td class="fw-bold">${d.company}</td>
+                                    <td>${d.role}</td>
+                                    <td class="text-success fw-bold">${d.pkg}</td>
+                                    <td>${d.minCgpa}</td>
+                                    <td>${d.deadline}</td>
+                                    <td class="text-end"><button class="btn btn-sm btn-outline-danger rounded-pill" onclick="deleteDrive(${d.id})"><i class="bi bi-trash"></i></button></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    function addNewDrivePrompt() {
+        let comp = prompt("Enter Company Name:", "Qualcomm");
+        if (comp) {
+            let role = prompt("Enter Role:", "Hardware/Software Engineer");
+            let pkg = prompt("Enter Package:", "21 LPA");
+            campusDrives.unshift({
+                id: Date.now(),
+                company: comp,
+                role: role || "Engineer",
+                loc: "Bengaluru",
+                pkg: pkg || "15 LPA",
+                minCgpa: 7.0,
+                branches: "CSE, ECE",
+                deadline: "2026-12-01",
+                desc: "Campus recruitment drive."
+            });
+            notifications.unshift({
+                id: Date.now(),
+                title: "New Placement Drive: " + comp,
+                msg: `Drive for ${role} (${pkg}) has been published.`,
+                type: "DRIVE",
+                isRead: false
+            });
+            document.getElementById('notifBadge').innerText = notifications.filter(n => !n.isRead).length;
+            renderAdminDrives();
+        }
+    }
+
+    function deleteDrive(id) {
+        campusDrives = campusDrives.filter(d => d.id !== id);
+        renderAdminDrives();
+    }
+
+    function renderAdminAnnouncements() {
+        document.getElementById('viewContainer').innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold text-dark mb-0">Placement Announcements</h4>
+                <button class="btn btn-primary rounded-pill px-4 fw-bold" onclick="addAnnouncementPrompt()">Broadcast Alert</button>
+            </div>
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <div class="d-flex flex-column gap-3">
+                    ${announcements.map(a => `
+                        <div class="p-3 rounded-4 border bg-light">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <h6 class="fw-bold text-dark mb-0">${a.title}</h6>
+                                <span class="badge ${a.priority === 'HIGH' ? 'bg-danger' : 'bg-primary'}">${a.priority}</span>
+                            </div>
+                            <p class="small text-muted mb-0">${a.content}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    function addAnnouncementPrompt() {
+        let title = prompt("Enter Announcement Title:");
+        if (title) {
+            let text = prompt("Enter Announcement Content Body:");
+            announcements.unshift({ id: Date.now(), title: title, priority: "HIGH", author: "Placement Cell", date: "Just now", content: text });
+            renderAdminAnnouncements();
+        }
+    }
+
+    // Initialize application on load
+    window.addEventListener('DOMContentLoaded', () => {
+        navigate('dashboard');
+    });
+</script>
+</body>
+</html>
